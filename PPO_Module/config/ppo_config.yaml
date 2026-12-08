@@ -1,0 +1,46 @@
+# ADAPT PPO module configuration
+# All parameters tuned for the CyberBattleSim ADAPT scenario
+# (14-node network, 6 deception actions, 12-feature observation)
+
+project:
+  name: ADAPT
+  module: PPO
+  version: "1.0.0"
+  seed: 42
+
+environment:
+  max_steps: 60                   # ADAPT decision steps per episode
+  attacker_steps_per_turn: 3      # native simulator steps per ADAPT step
+  action_size: 6
+  observation_size: 12
+
+  actions:
+    0: maintain_deception
+    1: expose_new_decoy
+    2: rotate_fake_credentials
+    3: update_fake_documents
+    4: change_decoy_service
+    5: increase_monitoring
+
+training:
+  algorithm: PPO
+  total_timesteps: 200000         # ~20 min CPU. Enough for a real policy.
+  learning_rate: 0.0003
+  n_steps: 1024                   # larger rollout buffer for sparse rewards
+  batch_size: 128
+  n_epochs: 10
+  gamma: 0.995                    # high discount: deception payoffs are delayed
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.02                  # slightly higher: explore all 6 actions
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  device: cpu
+  checkpoint_freq: 20480          # checkpoint every ~20k steps
+
+smoke:
+  total_timesteps: 2048           # quick pipeline verification only
+
+evaluation:
+  episodes: 30
+  seed: 1000

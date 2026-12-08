@@ -1,0 +1,23 @@
+# ADAPT PPO module requirements.
+#
+# IMPORTANT: these versions target the Python 3.10 venv that already
+# exists in WSL at /home/Khan/CyberBattleSim/.venv (primary execution
+# environment). CyberBattleSim itself is installed there in editable
+# mode from /home/Khan/CyberBattleSim (identical copy at
+# "D:\Final Year project\Datasets\CyberBattleSim-main\CyberBattleSim-main").
+#
+# The Windows .venv (Python 3.15) in this folder is NOT compatible with
+# CyberBattleSim and must not be used for training or testing.
+
+# --- already satisfied inside the WSL venv (do not reinstall) ---
+# cyberbattlesim    (editable, /home/Khan/CyberBattleSim)
+# gymnasium==0.29.1
+# numpy==1.26.4
+# torch (CPU is sufficient)
+
+# --- module-level tooling (install only if missing) ---
+stable-baselines3==2.3.2
+PyYAML>=6.0
+pytest>=7.4
+pandas>=2.2.2
+matplotlib>=3.9.4

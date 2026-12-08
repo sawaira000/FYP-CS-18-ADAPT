@@ -1,0 +1,90 @@
+{
+  "trained_at": "2026-12-07T07:58:12.986432+00:00",
+  "datasets": {
+    "mordor_root": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\Security-Datasets-master\\datasets\\atomic\\windows",
+    "evtx_csv": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\external\\EVTX-ATTACK-SAMPLES\\evtx_data.csv"
+  },
+  "total_samples": 11349,
+  "train_samples": 9079,
+  "test_samples": 2270,
+  "num_features": 12,
+  "feature_names": [
+    "attacker_activity",
+    "discovery_activity",
+    "credential_access",
+    "lateral_movement",
+    "decoy_interaction",
+    "information_gain",
+    "detection",
+    "attacker_progression",
+    "previous_action",
+    "deception_configuration",
+    "monitoring_level",
+    "last_action_success"
+  ],
+  "classes": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "cv_accuracy_mean": 0.9992,
+  "cv_accuracy_std": 0.0004,
+  "test_accuracy": 0.9987,
+  "target_accuracy": 0.8,
+  "target_met": true,
+  "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00      2267\n           2       0.00      0.00      0.00         0\n           3       0.00      0.00      0.00         1\n           4       0.00      0.00      0.00         1\n           5       0.00      0.00      0.00         1\n           6       0.00      0.00      0.00         0\n\n    accuracy                           1.00      2270\n   macro avg       0.17      0.17      0.17      2270\nweighted avg       1.00      1.00      1.00      2270\n",
+  "confusion_matrix": [
+    [
+      2267,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "feature_importances": {
+    "attacker_activity": 0,
+    "discovery_activity": 939,
+    "credential_access": 484,
+    "lateral_movement": 423,
+    "decoy_interaction": 1922,
+    "information_gain": 197,
+    "detection": 0,
+    "attacker_progression": 0,
+    "previous_action": 0,
+    "deception_configuration": 0,
+    "monitoring_level": 0,
+    "last_action_success": 0
+  }
+}

@@ -1,0 +1,57 @@
+"""Baseline policies for ADAPT evaluation.
+
+Both baselines act on the same observation as the PPO policy but use
+fixed decision rules, evaluated under identical episode conditions.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+class RandomPolicy:
+    """Uniformly random action selection (seeded)."""
+
+    def __init__(self, seed: int = 0):
+        self.rng = np.random.default_rng(seed)
+
+    def act(self, observation) -> int:
+        return int(self.rng.integers(0, 6))
+
+
+class FixedBaselinePolicy:
+    """Simple deterministic deception playbook.
+
+    Rule: always keep one more decoy exposed than the attacker's current
+    engagement suggests, raise monitoring as soon as any decoy
+    interaction occurred, rotate credentials when the attacker is
+    actively harvesting credentials, otherwise maintain.
+
+    Observation order (environment/observation_builder.py):
+    0 attacker_activity, 1 discovery_activity, 2 credential_access,
+    3 lateral_movement, 4 decoy_interaction, 5 information_gain,
+    6 detection, 7 previous_action, 8 attacker_progression,
+    9 deception_configuration, 10 monitoring_level, 11 last_action_success
+    """
+
+    def act(self, observation) -> int:
+        vector = np.asarray(observation, dtype=np.float32)
+        attacker_activity = float(vector[0])
+        credential_access = float(vector[2])
+        decoy_interaction = float(vector[4])
+        monitoring = float(vector[10])
+        configuration = float(vector[9])
+
+        if decoy_interaction > 0 and monitoring < 1.0:
+            return 5  # increase monitoring on first decoy contact
+        if attacker_activity > 0.3 and credential_access > 0.3:
+            return 2  # rotate fake credentials under credential theft
+        if attacker_activity > 0.1 and configuration < 0.75:
+            return 1  # expose another decoy while the attacker is busy
+        return 0  # maintain
+
+
+BASELINE_POLICIES = {
+    "random": RandomPolicy,
+    "fixed": FixedBaselinePolicy,
+}

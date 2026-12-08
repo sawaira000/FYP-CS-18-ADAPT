@@ -1,0 +1,85 @@
+# LightGBM Behavioral Analysis Module Configuration
+# Target: classify attacker behavior from Windows security event logs (Mordor dataset)
+
+project:
+  name: ADAPT
+  module: LightGBM_BehavioralAnalysis
+  version: "1.0.0"
+  seed: 42
+
+# Mordor dataset path (Windows event logs, JSON/CSV format)
+# Download from: https://github.com/OTRF/Security-Datasets
+data:
+  mordor_path: "data/mordor"
+  processed_path: "data/processed"
+  train_file: "data/processed/train.csv"
+  test_file: "data/processed/test.csv"
+  label_column: "attack_phase"
+
+# Attack phase labels (maps to ADAPT observation features)
+# These match the MITRE ATT&CK phases present in Mordor
+labels:
+  0: benign
+  1: reconnaissance
+  2: credential_access
+  3: lateral_movement
+  4: discovery
+  5: execution
+
+# Feature engineering — Windows event IDs to extract
+# These are the events that capture attacker behavior relevant to ADAPT
+event_ids:
+  - 4624   # Logon success
+  - 4625   # Logon failure
+  - 4648   # Explicit credential logon
+  - 4662   # AD object access (enumeration)
+  - 4663   # File/object access
+  - 4672   # Special privileges assigned
+  - 4673   # Privileged service called
+  - 4688   # Process creation
+  - 4720   # User account created
+  - 4728   # Member added to group
+  - 4732   # Member added to local group
+  - 4768   # Kerberos TGT requested
+  - 4769   # Kerberos service ticket requested
+  - 4776   # NTLM authentication
+  - 5140   # Network share accessed
+  - 5145   # Network share object check
+
+# LightGBM hyperparameters
+model:
+  n_estimators: 500
+  learning_rate: 0.05
+  max_depth: 6
+  num_leaves: 63
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 0.1
+  class_weight: balanced
+  n_jobs: -1
+  device: cpu
+
+training:
+  test_size: 0.2
+  cv_folds: 5
+  early_stopping_rounds: 50
+  target_accuracy: 0.80   # proposal requirement
+
+# Output: 12 features that map directly to PPO observation vector
+# See PPO_Module/environment/observation_builder.py for exact mapping
+ppo_bridge:
+  output_features:
+    - attacker_activity        # from classification confidence + event rate
+    - discovery_activity       # from event IDs 4662, 4688
+    - credential_access        # from event IDs 4648, 4768, 4769, 4776
+    - lateral_movement         # from event IDs 4624 on new hosts
+    - decoy_interaction        # from honeypot access logs (external)
+    - information_gain         # from new assets accessed
+    - detection                # from alert correlation
+    - previous_action          # passed from ADAPT state
+    - attacker_progression     # from owned hosts / total hosts
+    - deception_configuration  # passed from ADAPT state
+    - monitoring_level         # passed from ADAPT state
+    - last_action_success      # passed from ADAPT state

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Model artefacts (tracked by size limit elsewhere)
+models/*.zip
+checkpoints/
+
+# Training output
+logs/
+results/
+smoke_out.txt
+pytest_out.txt
+
+# OS / editor
+.DS_Store
+*.swp
+Thumbs.db
