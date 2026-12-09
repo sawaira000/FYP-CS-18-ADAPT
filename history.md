@@ -28,7 +28,10 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 **Modified:** doc paths updated to `AI Modules/...`; `docs/known-issues.md` (KI-06/07/08/09 updated, KI-12/13 added).
 **Untracked (kept on disk):** `Datasets/` (too large for GitHub), `AI Modules/LightGBM_Module/__pycache__/*.pyc`,
 `AI Modules/PPO_Module/train_full_out.txt` (18.8 MB), `AI Modules/PPO_Module/notepad` (empty).
-**Git:** repo-level identity set to match earlier commits; single commit pushed directly to `origin/main` (user's choice).
+**Git:** repo-level identity set to match earlier commits; pushed directly to `origin/main` (user's choice):
+`32c452f` reorganization + docs, `37f5bb9` README Mermaid diagram fix (emoji/unquoted labels failed to render).
+Verified on github.com: new tree, README and diagram render.
+**Pending:** GitHub "About" description/topics need a signed-in browser session (built-in browser is not signed in).
 **Not included:** the proposal PDF (contains phone numbers/CGPA — personal data in a public repo).
 
 ### 2026-12-09 15:45 — Module guide PDF (Claude)
