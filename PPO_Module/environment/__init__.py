@@ -12,6 +12,13 @@ Microsoft CyberBattleSim. Three clearly separated layers exist:
 Nothing in this module touches real servers, credentials or decoy resources.
 """
 
-from environment.adapt_env import ADAPTDeceptionEnv
-
 __all__ = ["ADAPTDeceptionEnv"]
+
+
+def __getattr__(name):
+    # Lazy import: `environment.actions` / `environment.observation_builder`
+    # must stay importable without CyberBattleSim (backend inference).
+    if name == "ADAPTDeceptionEnv":
+        from environment.adapt_env import ADAPTDeceptionEnv
+        return ADAPTDeceptionEnv
+    raise AttributeError(name)

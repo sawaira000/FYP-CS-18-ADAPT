@@ -11,6 +11,8 @@ project:
 environment:
   max_steps: 60                   # ADAPT decision steps per episode
   attacker_steps_per_turn: 3      # native simulator steps per ADAPT step
+  # One profile is drawn per episode (environment/cyberbattle_adapter.py)
+  attacker_profiles: [random, credential_harvester, data_thief, lateral_mover]
   action_size: 6
   observation_size: 12
 
@@ -24,7 +26,7 @@ environment:
 
 training:
   algorithm: PPO
-  total_timesteps: 200000         # ~20 min CPU. Enough for a real policy.
+  total_timesteps: 300000         # ~1 h CPU with attacker profiles
   learning_rate: 0.0003
   n_steps: 1024                   # larger rollout buffer for sparse rewards
   batch_size: 128

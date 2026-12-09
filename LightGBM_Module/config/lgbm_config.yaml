@@ -1,85 +1,81 @@
-# LightGBM Behavioral Analysis Module Configuration
-# Target: classify attacker behavior from Windows security event logs (Mordor dataset)
+# ADAPT — LightGBM behavioural-analysis configuration
+# Task: classify the attacker's intent (MITRE ATT&CK phase) from 60-second
+# windows of Windows event logs (Security + Sysmon + PowerShell + System).
 
 project:
   name: ADAPT
   module: LightGBM_BehavioralAnalysis
-  version: "1.0.0"
+  version: "2.0.0"
   seed: 42
 
-# Mordor dataset path (Windows event logs, JSON/CSV format)
-# Download from: https://github.com/OTRF/Security-Datasets
-data:
-  mordor_path: "data/mordor"
-  processed_path: "data/processed"
-  train_file: "data/processed/train.csv"
-  test_file: "data/processed/test.csv"
-  label_column: "attack_phase"
+# Datasets (paths resolved in train.py relative to the project root)
+#   Mordor / Security-Datasets : Datasets/Lightgbm datasets/Security-Datasets-master/datasets/atomic/windows
+#   EVTX-ATTACK-SAMPLES        : Datasets/Lightgbm datasets/external/EVTX-ATTACK-SAMPLES/evtx_data.csv
+#   Splunk attack_data         : Datasets/Lightgbm datasets/external/attack_data/datasets/attack_techniques
+#   Real benign lab logs       : optional, pass --benign_dir to train.py
 
-# Attack phase labels (maps to ADAPT observation features)
-# These match the MITRE ATT&CK phases present in Mordor
+# Data preparation
+data:
+  max_windows_per_session: 12     # most active 60 s windows kept per recording
+  max_events_per_session: 250000  # attack_data: caps a few huge background captures
+  workers: 3                      # parallel parsers (RAM ~8 GB -> keep <= 3)
+
+# Which class scheme to train (see unified_data_loader.LABEL_SCHEMES):
+#   adapt4  : benign* / discovery / credential_access / lateral_movement /
+#             post_exploitation   (* only with --benign_dir)
+#   attack6 : the six ATT&CK phases listed below
+label_scheme: adapt4
+
+# Source labels (attack6). adapt4 merges 4, 5 and 6 into post_exploitation.
 labels:
-  0: benign
-  1: reconnaissance
+  0: benign                 # only when real benign logs are supplied
+  1: discovery
   2: credential_access
   3: lateral_movement
-  4: discovery
-  5: execution
+  4: privilege_escalation
+  5: execution_persistence  # execution + persistence + command-and-control
+  6: defense_evasion
 
-# Feature engineering — Windows event IDs to extract
-# These are the events that capture attacker behavior relevant to ADAPT
-event_ids:
-  - 4624   # Logon success
-  - 4625   # Logon failure
-  - 4648   # Explicit credential logon
-  - 4662   # AD object access (enumeration)
-  - 4663   # File/object access
-  - 4672   # Special privileges assigned
-  - 4673   # Privileged service called
-  - 4688   # Process creation
-  - 4720   # User account created
-  - 4728   # Member added to group
-  - 4732   # Member added to local group
-  - 4768   # Kerberos TGT requested
-  - 4769   # Kerberos service ticket requested
-  - 4776   # NTLM authentication
-  - 5140   # Network share accessed
-  - 5145   # Network share object check
+# Risk weight per phase (risk_score = sum_c P(c) * risk_c), see predict.py
+risk_weights:
+  benign: 0.00
+  discovery: 0.40
+  credential_access: 0.85
+  lateral_movement: 0.90
+  privilege_escalation: 0.90
+  execution_persistence: 0.70
+  defense_evasion: 0.75
+  post_exploitation: 0.80
 
-# LightGBM hyperparameters
+# LightGBM hyper-parameters (small, tabular dataset -> shallow trees)
 model:
-  n_estimators: 500
+  n_estimators: 300
   learning_rate: 0.05
-  max_depth: 6
-  num_leaves: 63
-  min_child_samples: 20
+  num_leaves: 15
+  max_depth: -1
+  min_child_samples: 5
   subsample: 0.8
   colsample_bytree: 0.8
   reg_alpha: 0.1
-  reg_lambda: 0.1
-  class_weight: balanced
+  reg_lambda: 1.0
   n_jobs: -1
-  device: cpu
 
 training:
-  test_size: 0.2
-  cv_folds: 5
-  early_stopping_rounds: 50
-  target_accuracy: 0.80   # proposal requirement
+  cv_folds: 5             # StratifiedGroupKFold, grouped by session
+  cv_repeats: 3           # different shuffles; report mean +- std
+  target_accuracy: 0.80   # proposal success criterion
+  # none | sqrt | balanced. Grouped-CV comparison (2x5 folds):
+  #   none 0.759 acc / 0.524 macro-F1, sqrt 0.740 / 0.535, balanced 0.693 / 0.521
+  class_weight: none
 
-# Output: 12 features that map directly to PPO observation vector
-# See PPO_Module/environment/observation_builder.py for exact mapping
-ppo_bridge:
-  output_features:
-    - attacker_activity        # from classification confidence + event rate
-    - discovery_activity       # from event IDs 4662, 4688
-    - credential_access        # from event IDs 4648, 4768, 4769, 4776
-    - lateral_movement         # from event IDs 4624 on new hosts
-    - decoy_interaction        # from honeypot access logs (external)
-    - information_gain         # from new assets accessed
-    - detection                # from alert correlation
-    - previous_action          # passed from ADAPT state
-    - attacker_progression     # from owned hosts / total hosts
-    - deception_configuration  # passed from ADAPT state
-    - monitoring_level         # passed from ADAPT state
-    - last_action_success      # passed from ADAPT state
+# "Bag of binaries": process / parent / target / loaded-DLL names that
+# appear in at least `min_sessions` different training sessions.
+vocabulary:
+  min_sessions: 4
+  max_size: 600
+
+# Second output: which Active Directory attack (ad_attacks.py).
+# Labels come from each public sample's MITRE technique id / name.
+ad_attack:
+  enabled: true
+  class_weight: sqrt   # grouped CV: sqrt 0.717 acc / 0.539 macro-F1, none 0.725 / 0.513

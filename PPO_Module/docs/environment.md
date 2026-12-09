@@ -71,19 +71,26 @@ All rewards are computed from **measured simulation events**.
 
 | Event | Weight | Sign |
 |---|---|---|
-| attacker_engagement (success fraction) | 0.5 | + |
+| attacker_engagement (fraction of attacker actions that **succeeded against a decoy**) | 0.5 | + |
 | decoy_interactions (count) | 0.6 | + |
-| information_gain (count) | 0.15 | + |
+| information_gain (**decoys discovered + fake credentials harvested + fake documents opened**) | 0.15 | + |
 | detection (count, capped at 3) | 1.0 | + |
-| customer_data (count) | 0.8 | + |
+| customer_data (fake document opened on a decoy) | 0.8 | + |
 | rotation_churn (stale credential use) | 0.4 | + |
 | unnecessary_action | -0.4 | − |
 | repeated_action | -0.3 | − |
 | missed_detection | -0.5 | − |
 | invalid_action | -1.0 | − |
+| **real_asset_compromise** (attacker took ownership of a real, non-decoy node) | -1.5 | − |
+
+**Design rule:** the defender is rewarded only for what the attacker does
+*with the deception*. Earlier versions also rewarded attacker success and
+discoveries on real nodes, which paid the agent when real servers were
+compromised.
 
 Weights are configurable in `config/reward_config.yaml`.
 
-**Worked example:** attacker turn: 3 steps, 1 succeeded, 0 touched decoys,  
-1 new node, ADAPT action `expose_new_decoy` succeeds, monitoring 0.  
-reward = (1/3)×0.5 + 1×0.15 = **0.317**
+**Worked example:** attacker turn: 3 steps, 1 of them succeeded against a decoy,
+monitoring 1, 1 decoy discovered, ADAPT action `expose_new_decoy` succeeds.  
+reward = (1/3)×0.5 + 1×0.6 + 1×0.15 + 1×1.0 = **1.917**  
+If the same turn also compromised one real server: 1.917 − 1.5 = **0.417**

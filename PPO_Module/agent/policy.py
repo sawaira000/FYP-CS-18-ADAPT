@@ -18,7 +18,7 @@ from typing import Optional
 import numpy as np
 from stable_baselines3 import PPO
 
-from environment.action_mapper import ACTION_NAMES
+from environment.actions import ACTION_NAMES
 from environment.observation_builder import OBSERVATION_FEATURES, OBSERVATION_SIZE
 
 MODEL_VERSION = "1.0.0"

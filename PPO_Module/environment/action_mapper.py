@@ -30,23 +30,16 @@ from environment.cyberbattle_adapter import CyberBattleAdapter
 
 LOGGER = logging.getLogger(__name__)
 
-MAINTAIN_DECEPTION = 0
-EXPOSE_NEW_DECOY = 1
-ROTATE_FAKE_CREDENTIALS = 2
-UPDATE_FAKE_DOCUMENTS = 3
-CHANGE_DECOY_SERVICE = 4
-INCREASE_MONITORING = 5
-
-ACTION_NAMES = {
-    MAINTAIN_DECEPTION: "maintain_deception",
-    EXPOSE_NEW_DECOY: "expose_new_decoy",
-    ROTATE_FAKE_CREDENTIALS: "rotate_fake_credentials",
-    UPDATE_FAKE_DOCUMENTS: "update_fake_documents",
-    CHANGE_DECOY_SERVICE: "change_decoy_service",
-    INCREASE_MONITORING: "increase_monitoring",
-}
-
-MAX_MONITORING_LEVEL = 3
+from environment.actions import (  # noqa: F401  (re-exported)
+    ACTION_NAMES,
+    CHANGE_DECOY_SERVICE,
+    EXPOSE_NEW_DECOY,
+    INCREASE_MONITORING,
+    MAINTAIN_DECEPTION,
+    MAX_MONITORING_LEVEL,
+    ROTATE_FAKE_CREDENTIALS,
+    UPDATE_FAKE_DOCUMENTS,
+)
 
 
 @dataclass

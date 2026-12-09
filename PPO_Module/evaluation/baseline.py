@@ -51,7 +51,23 @@ class FixedBaselinePolicy:
         return 0  # maintain
 
 
+class SetupPlaybookPolicy:
+    """Strongest non-adaptive playbook found by hand: expose every decoy,
+    raise monitoring to the maximum, then keep the configuration. It never
+    changes decoy content, whatever the attacker does. PPO has to beat
+    this to show that adapting to the attacker is worth it."""
+
+    def act(self, observation) -> int:
+        vector = np.asarray(observation, dtype=np.float32)
+        if vector[9] < 1.0:      # deception_configuration
+            return 1             # expose_new_decoy
+        if vector[10] < 1.0:     # monitoring_level
+            return 5             # increase_monitoring
+        return 0                 # maintain
+
+
 BASELINE_POLICIES = {
     "random": RandomPolicy,
     "fixed": FixedBaselinePolicy,
+    "setup_playbook": SetupPlaybookPolicy,
 }

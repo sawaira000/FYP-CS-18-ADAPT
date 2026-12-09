@@ -4,15 +4,18 @@
 
 reward_weights:
   # positive signals
-  attacker_engagement: 0.5      # fraction of attacker actions that succeeded
+  attacker_engagement: 0.5      # fraction of attacker actions that succeeded against a decoy
   decoy_interaction: 0.6        # attacker actions referencing a decoy node
-  information_gain: 0.15       # new nodes/credentials/documents discovered
+  information_gain: 0.15       # decoys discovered + fake creds harvested + fake docs opened
   detection: 1.0                # decoy contact observed while monitoring active
   customer_data: 0.8            # attacker opened a planted fake document
-  rotation_churn: 0.4           # attacker used a credential invalidated by rotation
+  rotation_churn: 1.5           # attacker re-used a rotated (stale) honeytoken credential:
+                                # a high-fidelity detection of credential theft
 
   # negative signals
   unnecessary_action: -0.4      # action applied while attacker idle
   repeated_action: -0.3         # same non-maintain action twice in a row
   missed_detection: -0.5         # decoy contact with monitoring disabled
   invalid_action: -1.0           # action failed its preconditions
+  content_update: -0.3          # cost of rotate / new documents / service change
+  real_asset_compromise: -1.5   # attacker owned a REAL (non-decoy) node this turn

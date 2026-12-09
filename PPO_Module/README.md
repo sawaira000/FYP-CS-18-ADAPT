@@ -2,7 +2,7 @@
 
 **Project:** ADAPT — Autonomous Dynamic AI-Driven Deception Platform for Proactive Attack Detection  
 **Module:** Proximal Policy Optimization (PPO) deception control agent  
-**Status:** Implemented, tested, smoke-trained on real CyberBattleSim
+**Status:** Implemented, tested, fully trained (200k timesteps) and evaluated against two baselines
 
 ---
 
@@ -37,7 +37,7 @@ PPO_Module/
 │   ├── evaluate.py          PPO vs random vs fixed baseline
 │   ├── baseline.py          Baseline policy implementations
 │   └── metrics.py           Aggregation, CSV, JSON, plot
-├── tests/                   27 tests (all passing)
+├── tests/                   28 tests (all passing) + policy_probe.py
 ├── config/
 │   ├── ppo_config.yaml      PPO and environment configuration
 │   └── reward_config.yaml   Reward weight configuration
@@ -100,7 +100,7 @@ cd "/mnt/d/Final Year project/AI Modules/PPO_Module"
 /home/Khan/CyberBattleSim/.venv/bin/python -m pytest tests -q
 ```
 
-**Actual result:** 27 passed, 2 warnings (render_modes, check_env param) in ~30 s.
+**Actual result:** 28 passed, 2 warnings (render_modes, check_env param) in ~30 s.
 
 ---
 
@@ -127,18 +127,39 @@ bash scripts/train.sh
 bash scripts/train.sh --timesteps 100000
 ```
 
-Default: 50,000 timesteps, ~5 minutes on a laptop CPU.
+Default: 200,000 timesteps (`config/ppo_config.yaml`), ~24 minutes on a
+4-core laptop CPU. CyberBattleSim's per-step INFO logging is silenced during
+training (it produced ~180k log lines and slowed training several times).
 
 ---
 
 ## Evaluation
 
 ```bash
-bash scripts/evaluate.sh --model models/adapt_ppo_<run>.zip --episodes 20
+bash scripts/evaluate.sh --model models/adapt_ppo_<run>.zip --episodes 30
 ```
 
-Outputs CSV, JSON and a comparison plot in `results/` for PPO vs random vs fixed baseline.  
-**Note:** results are only meaningful after proper training (≥50 k timesteps). Do not interpret smoke-run model outputs as performance claims.
+Outputs CSV, JSON and a comparison plot in `results/` for PPO vs random vs fixed baseline.
+
+### Current results (run_20261208_145027, 200k steps, 30 episodes, seeds 1000–1029)
+
+Training: mean episode reward rose from ~73 (start) to ~118 (end).
+
+| Policy | Mean reward (± std) | Detections / episode | Decoy interaction rate | Invalid actions / episode |
+|---|---|---|---|---|
+| **PPO** | **119.9 ± 27.7** | **74.3** | **1.24** | 0.07 |
+| Fixed playbook | 86.6 ± 22.3 | 55.8 | 0.94 | 0.00 |
+| Random | 67.6 ± 25.1 | 52.6 | 0.89 | 15.9 |
+
+PPO beats the fixed playbook by ~38 % reward and ~33 % more detections.
+
+**Learned behaviour (honest reading):** PPO exposes decoys early, raises
+monitoring, then mostly maintains (action counts over 30 episodes:
+maintain 1636, expose 122, monitoring 42, rotate/documents/service 0).
+`python -m tests.policy_probe` shows the decisions for typical states.
+Actions 2–4 are never chosen because the simulated attacker is the
+CyberBattleSim random agent: it has no behaviour pattern that credential
+rotation or fresh documents would pay off against. See *Limitations*.
 
 ---
 
@@ -176,6 +197,12 @@ Outputs CSV, JSON and a comparison plot in `results/` for PPO vs random vs fixed
 
 ## Integration with other ADAPT modules
 
+Inference needs only `stable-baselines3` (+ gymnasium/numpy); CyberBattleSim
+is **not** imported (`environment/actions.py` holds the action names, the
+`environment` and `agent` packages import lazily).
+The LightGBM module's `bridge.py` builds the observation from decoy logs
+and calls this policy.
+
 ```python
 from agent.policy import ADAPTPolicy
 
@@ -200,8 +227,8 @@ See `docs/integration.md` for feature mapping from LightGBM and FastAPI.
 
 ## Limitations
 
-- The attacker uses CyberBattleSim's random baseline (`sample_valid_action`), not an adaptive adversary. Training against a stronger attacker would require implementing one.
-- 50 k timesteps is a proof-of-concept budget. Meaningful policy quality requires 200 k – 1 M timesteps.
+- The attacker uses CyberBattleSim's random baseline (`sample_valid_action`), not an adaptive adversary. Because it has no behaviour profile, the policy cannot yet learn to react differently to different attacker behaviours (proposal success criterion: "modify the deception environment in response to at least two different attacker behavioural patterns"). Next step: scripted attacker profiles (e.g. credential harvester, AD enumerator, lateral mover) sampled per episode.
+- Sim-to-real gap: in deployment the observation comes from LightGBM features of real decoy logs, whose scale differs from the simulator's.
 - Monitoring is an abstraction; no real SIEM or log correlation is implemented.
 - Lateral movement into decoy nodes requires the simulated attacker to discover the decoy credential through the native vulnerability chain, which is a stochastic process.
 

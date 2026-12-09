@@ -11,6 +11,8 @@ env/
 
 # Model artefacts (tracked by size limit elsewhere)
 models/*.zip
+# ...except final trained policies (~160 KB), so the backend/team get them
+!models/adapt_ppo_*.zip
 checkpoints/
 
 # Training output

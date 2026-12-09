@@ -1,90 +1,396 @@
 {
-  "trained_at": "2026-12-07T07:58:12.986432+00:00",
+  "trained_at": "2026-12-08T17:02:47.908859+00:00",
   "datasets": {
     "mordor_root": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\Security-Datasets-master\\datasets\\atomic\\windows",
-    "evtx_csv": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\external\\EVTX-ATTACK-SAMPLES\\evtx_data.csv"
+    "evtx_csv": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\external\\EVTX-ATTACK-SAMPLES\\evtx_data.csv",
+    "attack_data": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\external\\attack_data\\datasets\\attack_techniques",
+    "evtx_mitre": "D:\\Final Year project\\Datasets\\Lightgbm datasets\\external\\EVTX-to-MITRE-Attack",
+    "benign_dir": null
   },
-  "total_samples": 11349,
-  "train_samples": 9079,
-  "test_samples": 2270,
-  "num_features": 12,
-  "feature_names": [
-    "attacker_activity",
-    "discovery_activity",
-    "credential_access",
-    "lateral_movement",
-    "decoy_interaction",
-    "information_gain",
-    "detection",
-    "attacker_progression",
-    "previous_action",
-    "deception_configuration",
-    "monitoring_level",
-    "last_action_success"
+  "sessions_per_dataset": {
+    "attack_data": 542,
+    "evtx": 249,
+    "evtx_mitre": 277,
+    "mordor": 112
+  },
+  "data_config": {
+    "max_windows_per_session": 12,
+    "max_events_per_session": 250000,
+    "workers": 3
+  },
+  "window_seconds": 60,
+  "min_events_per_window": 3,
+  "total_windows": 2791,
+  "total_sessions": 1180,
+  "sessions_per_class": {
+    "post_exploitation": 796,
+    "credential_access": 165,
+    "lateral_movement": 128,
+    "discovery": 91
+  },
+  "windows_per_class": {
+    "post_exploitation": 1974,
+    "credential_access": 319,
+    "discovery": 290,
+    "lateral_movement": 208
+  },
+  "label_scheme": "adapt4",
+  "num_features": 647,
+  "model_features": [
+    "n_hosts",
+    "n_users",
+    "n_images",
+    "sec_logon_success",
+    "sec_logon_failure",
+    "sec_explicit_cred",
+    "sec_special_priv",
+    "sec_priv_service",
+    "sec_proc_create",
+    "sec_object_access",
+    "sec_sam_enum",
+    "sec_ds_access",
+    "sec_kerberos_tgt",
+    "sec_kerberos_tgs",
+    "sec_ntlm_auth",
+    "sec_share_access",
+    "sec_service_install",
+    "sec_sched_task",
+    "sec_account_change",
+    "sec_wfp_connection",
+    "sec_audit_tamper",
+    "sysmon_proc_create",
+    "sysmon_net_conn",
+    "sysmon_image_load",
+    "sysmon_remote_thread",
+    "sysmon_proc_access",
+    "sysmon_file_create",
+    "sysmon_registry",
+    "sysmon_pipe",
+    "sysmon_wmi",
+    "sysmon_dns",
+    "sysmon_file_delete",
+    "ps_script_block",
+    "ps_module_log",
+    "ps_engine",
+    "sys_service_install",
+    "lsass_access",
+    "logon_type_network",
+    "logon_type_remote_interactive",
+    "kerberos_rc4_ticket",
+    "kw_recon",
+    "kw_cred",
+    "kw_lateral",
+    "kw_exec",
+    "kw_persist",
+    "kw_evasion",
+    "kw_privesc"
   ],
+  "process_vocabulary_size": 600,
   "classes": [
-    0,
+    1,
     2,
     3,
-    4,
-    5,
-    6
+    4
   ],
-  "cv_accuracy_mean": 0.9992,
-  "cv_accuracy_std": 0.0004,
-  "test_accuracy": 0.9987,
+  "class_names": [
+    "discovery",
+    "credential_access",
+    "lateral_movement",
+    "post_exploitation"
+  ],
+  "split": {
+    "method": "StratifiedGroupKFold by session, repeated; the process vocabulary is rebuilt from the training folds each time",
+    "folds": 5,
+    "repeats": 3
+  },
+  "cross_validation": {
+    "window_accuracy": {
+      "mean": 0.7587,
+      "std": 0.033
+    },
+    "window_balanced_accuracy": {
+      "mean": 0.4934,
+      "std": 0.0614
+    },
+    "window_macro_f1": {
+      "mean": 0.5315,
+      "std": 0.0641
+    },
+    "session_accuracy": {
+      "mean": 0.7254,
+      "std": 0.0254
+    }
+  },
+  "cross_validation_folds": [
+    {
+      "window_accuracy": 0.7437,
+      "window_balanced_accuracy": 0.4412,
+      "window_macro_f1": 0.4703,
+      "session_accuracy": 0.7447
+    },
+    {
+      "window_accuracy": 0.7317,
+      "window_balanced_accuracy": 0.4466,
+      "window_macro_f1": 0.4854,
+      "session_accuracy": 0.7034
+    },
+    {
+      "window_accuracy": 0.6953,
+      "window_balanced_accuracy": 0.4252,
+      "window_macro_f1": 0.4508,
+      "session_accuracy": 0.6907
+    },
+    {
+      "window_accuracy": 0.7975,
+      "window_balanced_accuracy": 0.5577,
+      "window_macro_f1": 0.6165,
+      "session_accuracy": 0.7415
+    },
+    {
+      "window_accuracy": 0.8172,
+      "window_balanced_accuracy": 0.6229,
+      "window_macro_f1": 0.6634,
+      "session_accuracy": 0.7553
+    },
+    {
+      "window_accuracy": 0.78,
+      "window_balanced_accuracy": 0.5316,
+      "window_macro_f1": 0.5784,
+      "session_accuracy": 0.7426
+    },
+    {
+      "window_accuracy": 0.7527,
+      "window_balanced_accuracy": 0.4529,
+      "window_macro_f1": 0.5015,
+      "session_accuracy": 0.7106
+    },
+    {
+      "window_accuracy": 0.7921,
+      "window_balanced_accuracy": 0.5371,
+      "window_macro_f1": 0.5661,
+      "session_accuracy": 0.7489
+    },
+    {
+      "window_accuracy": 0.7401,
+      "window_balanced_accuracy": 0.4694,
+      "window_macro_f1": 0.5033,
+      "session_accuracy": 0.7089
+    },
+    {
+      "window_accuracy": 0.733,
+      "window_balanced_accuracy": 0.4421,
+      "window_macro_f1": 0.476,
+      "session_accuracy": 0.6907
+    },
+    {
+      "window_accuracy": 0.7509,
+      "window_balanced_accuracy": 0.4568,
+      "window_macro_f1": 0.5072,
+      "session_accuracy": 0.7106
+    },
+    {
+      "window_accuracy": 0.7531,
+      "window_balanced_accuracy": 0.4604,
+      "window_macro_f1": 0.4985,
+      "session_accuracy": 0.7269
+    },
+    {
+      "window_accuracy": 0.7204,
+      "window_balanced_accuracy": 0.4247,
+      "window_macro_f1": 0.4575,
+      "session_accuracy": 0.6979
+    },
+    {
+      "window_accuracy": 0.7688,
+      "window_balanced_accuracy": 0.5723,
+      "window_macro_f1": 0.586,
+      "session_accuracy": 0.7288
+    },
+    {
+      "window_accuracy": 0.8047,
+      "window_balanced_accuracy": 0.5605,
+      "window_macro_f1": 0.6115,
+      "session_accuracy": 0.7797
+    }
+  ],
   "target_accuracy": 0.8,
-  "target_met": true,
-  "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00      2267\n           2       0.00      0.00      0.00         0\n           3       0.00      0.00      0.00         1\n           4       0.00      0.00      0.00         1\n           5       0.00      0.00      0.00         1\n           6       0.00      0.00      0.00         0\n\n    accuracy                           1.00      2270\n   macro avg       0.17      0.17      0.17      2270\nweighted avg       1.00      1.00      1.00      2270\n",
-  "confusion_matrix": [
-    [
-      2267,
-      0,
-      0,
-      0,
-      0
+  "majority_class_baseline_accuracy": 0.7073,
+  "target_met": false,
+  "classification_report": "                   precision    recall  f1-score   support\n\n        discovery       0.63      0.34      0.44       870\ncredential_access       0.63      0.38      0.47       957\n lateral_movement       0.47      0.32      0.38       624\npost_exploitation       0.80      0.93      0.86      5922\n\n         accuracy                           0.76      8373\n        macro avg       0.63      0.49      0.54      8373\n     weighted avg       0.74      0.76      0.73      8373\n",
+  "per_class": {
+    "discovery": {
+      "precision": 0.6263048016701461,
+      "recall": 0.3448275862068966,
+      "f1-score": 0.4447739065974796,
+      "support": 870.0
+    },
+    "credential_access": {
+      "precision": 0.6286701208981001,
+      "recall": 0.38035527690700105,
+      "f1-score": 0.4739583333333333,
+      "support": 957.0
+    },
+    "lateral_movement": {
+      "precision": 0.4707259953161593,
+      "recall": 0.32211538461538464,
+      "f1-score": 0.3824928639391056,
+      "support": 624.0
+    },
+    "post_exploitation": {
+      "precision": 0.7967479674796748,
+      "recall": 0.9267139479905437,
+      "f1-score": 0.8568306010928962,
+      "support": 5922.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "discovery",
+      "credential_access",
+      "lateral_movement",
+      "post_exploitation"
     ],
-    [
-      0,
-      0,
-      0,
-      0,
-      1
-    ],
-    [
-      0,
-      1,
-      0,
-      0,
-      0
-    ],
-    [
-      1,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0
+    "matrix": [
+      [
+        300,
+        44,
+        35,
+        491
+      ],
+      [
+        35,
+        364,
+        36,
+        522
+      ],
+      [
+        8,
+        28,
+        201,
+        387
+      ],
+      [
+        136,
+        143,
+        155,
+        5488
+      ]
     ]
+  },
+  "feature_importance_gain_top20": [
+    {
+      "feature": "tok[proc:splunk-winevtlog.exe]",
+      "gain": 2256.7
+    },
+    {
+      "feature": "sysmon_proc_create",
+      "gain": 1622.0
+    },
+    {
+      "feature": "kw_exec",
+      "gain": 1158.2
+    },
+    {
+      "feature": "kw_cred",
+      "gain": 1156.7
+    },
+    {
+      "feature": "n_images",
+      "gain": 1051.0
+    },
+    {
+      "feature": "kw_lateral",
+      "gain": 891.5
+    },
+    {
+      "feature": "tok[target:sysmon64.exe]",
+      "gain": 804.5
+    },
+    {
+      "feature": "sec_share_access",
+      "gain": 712.9
+    },
+    {
+      "feature": "logon_type_network",
+      "gain": 671.5
+    },
+    {
+      "feature": "sysmon_registry",
+      "gain": 655.2
+    },
+    {
+      "feature": "sysmon_proc_access",
+      "gain": 650.5
+    },
+    {
+      "feature": "tok[proc:svchost.exe]",
+      "gain": 635.8
+    },
+    {
+      "feature": "n_hosts",
+      "gain": 587.8
+    },
+    {
+      "feature": "sec_proc_create",
+      "gain": 581.8
+    },
+    {
+      "feature": "sysmon_file_delete",
+      "gain": 559.1
+    },
+    {
+      "feature": "tok[proc:powershell.exe]",
+      "gain": 544.7
+    },
+    {
+      "feature": "sysmon_net_conn",
+      "gain": 494.7
+    },
+    {
+      "feature": "tok[proc:splunk-powershell.exe]",
+      "gain": 481.9
+    },
+    {
+      "feature": "sec_sam_enum",
+      "gain": 450.2
+    },
+    {
+      "feature": "sysmon_image_load",
+      "gain": 437.0
+    }
   ],
-  "feature_importances": {
-    "attacker_activity": 0,
-    "discovery_activity": 939,
-    "credential_access": 484,
-    "lateral_movement": 423,
-    "decoy_interaction": 1922,
-    "information_gain": 197,
-    "detection": 0,
-    "attacker_progression": 0,
-    "previous_action": 0,
-    "deception_configuration": 0,
-    "monitoring_level": 0,
-    "last_action_success": 0
+  "deployed_model": "fit on all sessions after evaluation",
+  "ad_attack_model": {
+    "labels_from": "MITRE technique id / sample name (ad_attacks.py)",
+    "class_weight": "sqrt",
+    "sessions_per_type": {
+      "other_activity": 748,
+      "lateral_movement": 154,
+      "credential_dumping": 95,
+      "domain_persistence": 77,
+      "ad_enumeration": 61,
+      "password_guessing": 26,
+      "kerberos_attack": 19
+    },
+    "cross_validation": {
+      "window_accuracy": {
+        "mean": 0.7173,
+        "std": 0.045
+      },
+      "window_balanced_accuracy": {
+        "mean": 0.5614,
+        "std": 0.077
+      },
+      "window_macro_f1": {
+        "mean": 0.5511,
+        "std": 0.0521
+      },
+      "session_accuracy": {
+        "mean": 0.7042,
+        "std": 0.0305
+      }
+    },
+    "majority_class_baseline_accuracy": 0.6693,
+    "classification_report": "                    precision    recall  f1-score   support\n\n    ad_enumeration       0.44      0.30      0.36       618\n   kerberos_attack       0.32      0.21      0.26       117\n password_guessing       0.96      0.83      0.89       180\ncredential_dumping       0.39      0.32      0.35       585\n  lateral_movement       0.50      0.48      0.49       921\ndomain_persistence       0.58      0.74      0.65       348\n    other_activity       0.80      0.85      0.83      5604\n\n          accuracy                           0.72      8373\n         macro avg       0.57      0.53      0.55      8373\n      weighted avg       0.70      0.72      0.71      8373\n"
   }
 }

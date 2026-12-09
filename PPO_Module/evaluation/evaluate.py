@@ -16,14 +16,15 @@ import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import numpy as np
 from stable_baselines3 import PPO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from environment.action_mapper import ACTION_NAMES  # noqa: E402
+from environment.actions import ACTION_NAMES  # noqa: E402
+from environment.cyberbattle_adapter import PROFILE_NAMES  # noqa: E402
 from environment.adapt_env import ADAPTDeceptionEnv  # noqa: E402
 from environment.observation_builder import (  # noqa: E402
     OBSERVATION_FEATURES,
@@ -43,13 +44,16 @@ LOGGER = logging.getLogger(__name__)
 MODULE_ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_policy(policy, env: ADAPTDeceptionEnv, episodes: int, seed: int) -> List[dict]:
-    """Evaluate one policy on `episodes` independent episodes."""
+def run_policy(policy, env: ADAPTDeceptionEnv, episodes: int, seed: int,
+               profile: Optional[str] = None) -> List[dict]:
+    """Evaluate one policy on `episodes` independent episodes against one
+    attacker profile (same seeds for every policy)."""
     records: List[dict] = []
 
     for episode in range(episodes):
         episode_seed = seed + episode
-        observation, info = env.reset(seed=episode_seed)
+        observation, info = env.reset(seed=episode_seed,
+                                      options={"profile": profile} if profile else None)
 
         total_reward = 0.0
         steps = 0
@@ -76,6 +80,7 @@ def run_policy(policy, env: ADAPTDeceptionEnv, episodes: int, seed: int) -> List
         )
         records.append(
             {
+                "attacker_profile": env.adapter.profile,
                 "episode": episode + 1,
                 "seed": episode_seed,
                 "total_reward": round(total_reward, 4),
@@ -115,11 +120,16 @@ class SB3PolicyAdapter:
 def main() -> int:
     parser = argparse.ArgumentParser(description="ADAPT PPO evaluation")
     parser.add_argument("--model", default=None, help="path to trained model zip")
-    parser.add_argument("--episodes", type=int, default=20)
+    parser.add_argument("--episodes", type=int, default=20,
+                        help="episodes per attacker profile")
     parser.add_argument("--seed", type=int, default=1000)
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    # CyberBattleSim logs every simulated attacker step at INFO; that floods
+    # the console and slows training several times. Keep warnings only.
+    for noisy in ("cyberbattle", "environment.action_mapper"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     model_path = args.model or _latest_model()
     if model_path is None:
@@ -141,27 +151,35 @@ def main() -> int:
         "ppo": SB3PolicyAdapter(PPO.load(str(model_path), device="cpu")),
         "random": BASELINE_POLICIES["random"](seed=args.seed),
         "fixed": BASELINE_POLICIES["fixed"](),
+        "setup_playbook": BASELINE_POLICIES["setup_playbook"](),
     }
 
     results_dir = MODULE_ROOT / "results"
     all_summaries = {}
-    all_records = {}
+    per_profile = {}
 
     for name, policy in policies.items():
-        LOGGER.info("Evaluating policy: %s", name)
-        records = run_policy(policy, env, args.episodes, args.seed)
-        all_records[name] = records
+        records = []
+        per_profile[name] = {}
+        for profile in PROFILE_NAMES:
+            LOGGER.info("Evaluating policy %s vs attacker %s", name, profile)
+            recs = run_policy(policy, env, args.episodes, args.seed, profile)
+            per_profile[name][profile] = summarize_episodes(recs)
+            records.extend(recs)
         all_summaries[name] = summarize_episodes(records)
         write_csv(records, results_dir / f"episodes_{name}.csv")
 
     report = {
         "model": str(model_path),
-        "episodes": args.episodes,
+        "episodes_per_profile": args.episodes,
+        "attacker_profiles": PROFILE_NAMES,
         "seed": args.seed,
         "observation_features": OBSERVATION_FEATURES,
         "action_names": {str(k): v for k, v in ACTION_NAMES.items()},
         "summaries": all_summaries,
+        "per_profile": per_profile,
     }
+    print_profile_table(per_profile)
     write_json(report, results_dir / "evaluation_summary.json")
     write_reward_plot(all_summaries, results_dir / "policy_comparison.png")
 
@@ -170,9 +188,23 @@ def main() -> int:
     return 0
 
 
+def print_profile_table(per_profile: dict) -> None:
+    profiles = list(next(iter(per_profile.values())))
+    print("\nMean episode reward per attacker profile")
+    print(f"{'policy':16s}" + "".join(f"{p:>22s}" for p in profiles))
+    for name, rows in per_profile.items():
+        print(f"{name:16s}" + "".join(f"{rows[p]['mean_episode_reward']:22.1f}" for p in profiles))
+    print("\nPPO action distribution per attacker profile")
+    for p in profiles:
+        dist = per_profile["ppo"][p]["action_distribution"]
+        total = max(sum(dist.values()), 1)
+        txt = ", ".join(f"{ACTION_NAMES[int(k)]}={100 * v / total:.0f}%" for k, v in dist.items() if v)
+        print(f"  {p:22s} {txt}")
+
+
 def _latest_model():
     models_dir = MODULE_ROOT / "models"
-    candidates = sorted(models_dir.glob("adapt_ppo_*.zip"))
+    candidates = sorted(models_dir.glob("adapt_ppo_*.zip"), key=lambda p: p.stat().st_mtime)
     return candidates[-1] if candidates else None
 
 

@@ -69,6 +69,7 @@ def build_env(config: dict, reward_weights: dict) -> ADAPTDeceptionEnv:
         attacker_steps_per_turn=env_cfg["attacker_steps_per_turn"],
         seed=config["project"]["seed"],
         reward_weights=reward_weights,
+        attacker_profiles=env_cfg.get("attacker_profiles"),
     )
 
 
@@ -104,6 +105,10 @@ def main() -> int:
         format="%(asctime)s  %(levelname)-8s  %(name)s: %(message)s",
         datefmt="%H:%M:%S",
     )
+    # CyberBattleSim logs every simulated attacker step at INFO; that floods
+    # the console and slows training several times. Keep warnings only.
+    for noisy in ("cyberbattle", "environment.action_mapper"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     # 1. Configuration ---------------------------------------------------
     config_path = Path(args.config)

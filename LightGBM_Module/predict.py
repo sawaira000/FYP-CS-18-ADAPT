@@ -1,24 +1,28 @@
 """
 ADAPT — LightGBM Real-Time Predictor
 ======================================
-Called by the FastAPI backend (or directly) to classify one live
-attacker session and return a result ready for the PPO agent.
+Classifies one window of decoy event logs and returns everything the
+backend and the PPO agent need.
 
 Import usage (FastAPI backend):
     from predict import ADAPTPredictor
-    predictor = ADAPTPredictor()          # once at startup
-    result    = predictor.predict(features, previous_action=1, ...)
+    predictor = ADAPTPredictor()                      # once at startup
+    result = predictor.predict_events(events,         # list[dict] / DataFrame
+                                      previous_action=1, exposed_decoys=2,
+                                      monitoring_level=1)
 
-CLI smoke-test:
+CLI smoke test:
     python predict.py --test
 
-Output dict:
-    attack_phase      int    0–6
-    attack_phase_name str    e.g. "lateral_movement"
-    confidence        float  0.0–1.0
-    risk_score        float  0.0–1.0
-    probabilities     dict   {phase_name: probability}
-    ppo_observation   list   12 floats — ready to feed directly into PPO
+Result dict:
+    attack_phase        int    label id (see unified_data_loader.LABEL_SCHEMES)
+    attack_phase_name   str    e.g. "lateral_movement"
+    confidence          float  probability of the predicted phase
+    risk_score          float  expected risk = sum_c P(c) * risk_weight(c)
+    risk_level          str    LOW / MEDIUM / HIGH
+    probabilities       dict   {phase_name: probability}
+    behaviour           dict   key measured indicators of the window
+    ppo_observation     list   12 floats in [0, 1], feed directly into PPO
 """
 
 from __future__ import annotations
@@ -26,216 +30,186 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Union
 
 import joblib
 import numpy as np
+import pandas as pd
 
 MODULE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(MODULE_ROOT))
 
-from feature_engineering import (   # noqa: E402
-    PPO_FEATURE_ORDER,
+from feature_engineering import (  # noqa: E402
     features_to_ppo_observation,
-    extract_session_features,
-    normalize_columns,
+    session_features,
+    tokens_to_counts,
 )
+from ad_attacks import describe as describe_ad_attack  # noqa: E402
 
-LOGGER     = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 MODELS_DIR = MODULE_ROOT / "models"
 
-# Human-readable label names
-LABEL_NAMES: Dict[int, str] = {
-    0: "benign",
-    1: "reconnaissance",
-    2: "credential_access",
-    3: "lateral_movement",
-    4: "discovery",
-    5: "execution",
-    6: "privilege_escalation",
-}
+# Indicators surfaced to the dashboard (non-zero ones only).
+DASHBOARD_INDICATORS = [
+    "lsass_access", "kerberos_rc4_ticket", "sec_kerberos_tgs", "sec_logon_failure",
+    "logon_type_network", "sec_share_access", "sec_sam_enum", "sec_ds_access",
+    "sec_service_install", "sys_service_install", "sec_sched_task",
+    "sec_audit_tamper", "ps_script_block", "kw_recon", "kw_cred", "kw_lateral",
+    "kw_exec", "kw_persist", "kw_evasion", "kw_privesc", "n_hosts", "n_users",
+]
 
-# Risk score per attack phase (0 = safe, 1 = critical)
-RISK_SCORES: Dict[int, float] = {
-    0: 0.00,   # benign
-    1: 0.20,   # reconnaissance
-    2: 0.80,   # credential_access
-    3: 0.90,   # lateral_movement
-    4: 0.40,   # discovery
-    5: 0.70,   # execution
-    6: 0.95,   # privilege_escalation
-}
+
+def risk_level(risk: float) -> str:
+    return "HIGH" if risk >= 0.6 else "MEDIUM" if risk >= 0.3 else "LOW"
 
 
 class ADAPTPredictor:
-    """
-    Thread-safe LightGBM inference wrapper.
+    """LightGBM inference wrapper. Create ONE instance at start-up."""
 
-    Create ONE instance at application startup and reuse it.
-    """
-
-    def __init__(
-        self,
-        model_path:   Optional[Path] = None,
-        scaler_path:  Optional[Path] = None,
-        encoder_path: Optional[Path] = None,
-    ):
-        model_path   = Path(model_path   or MODELS_DIR / "lgbm_adapt.pkl")
-        scaler_path  = Path(scaler_path  or MODELS_DIR / "scaler.pkl")
-        encoder_path = Path(encoder_path or MODELS_DIR / "label_encoder.pkl")
-
+    def __init__(self, model_path: Optional[Path] = None):
+        model_path = Path(model_path or MODELS_DIR / "lgbm_adapt.pkl")
         if not model_path.exists():
-            raise FileNotFoundError(
-                f"Model not found: {model_path}\n"
-                "Run  python train.py  first."
-            )
-
-        self._clf     = joblib.load(model_path)
-        self._scaler  = joblib.load(scaler_path)
-        self._encoder = joblib.load(encoder_path)
-        LOGGER.info("ADAPTPredictor loaded model from %s", model_path)
+            raise FileNotFoundError(f"Model not found: {model_path}. Run  python train.py  first.")
+        bundle = joblib.load(model_path)
+        if not isinstance(bundle, dict) or "model" not in bundle:
+            raise ValueError(f"{model_path} is an old (v1) model file. Re-run  python train.py.")
+        self._clf = bundle["model"]
+        self._encoder = bundle["label_encoder"]
+        self.label_names: Dict[int, str] = bundle["label_names"]
+        self.model_features: List[str] = bundle["model_features"]
+        self.vocabulary: List[str] = bundle["vocabulary"]
+        self.risk_weights: Dict[str, float] = bundle["risk_weights"]
+        self.window_seconds: int = bundle["window_seconds"]
+        self.label_scheme: str = bundle.get("label_scheme", "?")
+        self.version: str = bundle.get("version", "?")
+        ad = bundle.get("ad_attack")
+        self._ad_clf = ad["model"] if ad else None
+        self.ad_attack_names: List[str] = ad["names"] if ad else []
+        LOGGER.info("ADAPTPredictor v%s (%s) loaded from %s",
+                    self.version, self.label_scheme, model_path)
 
     # ------------------------------------------------------------------
-    # Primary inference entry-point
-    # ------------------------------------------------------------------
 
-    def predict(
+    def _vector(self, behaviour: Dict[str, object]) -> np.ndarray:
+        base = np.array([[float(behaviour.get(f, 0.0)) for f in self.model_features]],
+                        dtype=np.float32)
+        tok = tokens_to_counts(pd.Series([str(behaviour.get("tokens", ""))]),
+                               self.vocabulary).to_numpy(dtype=np.float32)
+        return np.hstack([base, tok])
+
+    def classify(self, behaviour: Dict[str, object]) -> dict:
+        """Classify a behaviour vector (output of session_features)."""
+        proba = self._clf.predict_proba(self._vector(behaviour))[0]
+        names = [self.label_names[int(c)] for c in self._encoder.classes_]
+        probs = {n: float(p) for n, p in zip(names, proba)}
+        best = int(np.argmax(proba))
+        phase_id = int(self._encoder.classes_[best])
+        risk = float(sum(p * float(self.risk_weights.get(n, 0.5)) for n, p in probs.items()))
+        ad = {}
+        if self._ad_clf is not None:
+            ad_proba = self._ad_clf.predict_proba(self._vector(behaviour))[0]
+            k = int(np.argmax(ad_proba))
+            ad = {
+                "ad_attack": self.ad_attack_names[k],
+                "ad_attack_description": describe_ad_attack(self.ad_attack_names[k]),
+                "ad_attack_confidence": round(float(ad_proba[k]), 4),
+                "ad_attack_probabilities": {n: round(float(p), 4) for n, p in
+                                            zip(self.ad_attack_names, ad_proba)},
+            }
+        return {
+            **ad,
+            "attack_phase": phase_id,
+            "attack_phase_name": names[best],
+            "confidence": round(float(proba[best]), 4),
+            "risk_score": round(risk, 4),
+            "risk_level": risk_level(risk),
+            "probabilities": {n: round(p, 4) for n, p in probs.items()},
+        }
+
+    def predict_events(
         self,
-        features: Dict[str, float],
+        events: Union[List[dict], pd.DataFrame],
         *,
-        previous_action:     int  = 0,
-        exposed_decoys:      int  = 0,
-        decoy_pool_size:     int  = 4,
-        monitoring_level:    int  = 0,
+        decoy_interactions: Optional[int] = None,
+        previous_action: int = 0,
+        exposed_decoys: int = 0,
+        decoy_pool_size: int = 4,
+        monitoring_level: int = 0,
         last_action_success: bool = True,
     ) -> dict:
-        """
-        Classify one attacker session.
-
-        Parameters
-        ----------
-        features : dict of 8 log-derived float values in [0, 1]
-            Keys: attacker_activity, discovery_activity,
-                  credential_access, lateral_movement,
-                  decoy_interaction, information_gain,
-                  detection, attacker_progression
-        previous_action …    : ADAPT controller state (from FastAPI)
-
-        Returns
-        -------
-        dict with keys:
-            attack_phase, attack_phase_name, confidence,
-            risk_score, probabilities, ppo_observation
-        """
-        # Build 12-element PPO observation (all values [0,1])
+        """Classify one window of raw event records and build the PPO
+        observation. Controller-state arguments come from the backend."""
+        df = pd.DataFrame(events) if isinstance(events, list) else events
+        behaviour = session_features(df)
+        result = self.classify(behaviour)
         obs = features_to_ppo_observation(
-            features,
-            previous_action      = previous_action,
-            exposed_decoys       = exposed_decoys,
-            decoy_pool_size      = decoy_pool_size,
-            monitoring_level     = monitoring_level,
-            max_monitoring_level = 3,
-            last_action_success  = last_action_success,
+            behaviour,
+            result["probabilities"],
+            risk_score=result["risk_score"],
+            decoy_interactions=decoy_interactions,
+            previous_action=previous_action,
+            exposed_decoys=exposed_decoys,
+            decoy_pool_size=decoy_pool_size,
+            monitoring_level=monitoring_level,
+            last_action_success=last_action_success,
         )
-
-        # Scale for LightGBM
-        X_sc = self._scaler.transform(obs.reshape(1, -1))
-
-        # Predict
-        encoded_pred = int(self._clf.predict(X_sc)[0])
-        proba        = self._clf.predict_proba(X_sc)[0]
-
-        # Decode label
-        attack_phase = int(self._encoder.inverse_transform([encoded_pred])[0])
-        confidence   = float(proba[encoded_pred])
-        risk_score   = RISK_SCORES.get(attack_phase, 0.5)
-
-        # Named probability dict
-        probs_named = {
-            LABEL_NAMES.get(int(c), str(c)): round(float(p), 4)
-            for c, p in zip(self._encoder.classes_, proba)
-        }
-
-        return {
-            "attack_phase":      attack_phase,
-            "attack_phase_name": LABEL_NAMES.get(attack_phase, "unknown"),
-            "confidence":        round(confidence, 4),
-            "risk_score":        round(risk_score, 4),
-            "probabilities":     probs_named,
-            "ppo_observation":   obs.tolist(),   # <-- feed directly into PPO
-        }
-
-    # ------------------------------------------------------------------
-    # Convenience: predict from a raw event DataFrame
-    # ------------------------------------------------------------------
-
-    def predict_from_events(
-        self,
-        event_df,
-        **controller_kwargs,
-    ) -> dict:
-        """
-        Convenience: accepts a normalised event DataFrame (output of
-        normalize_columns), extracts features, then calls predict().
-
-        Parameters
-        ----------
-        event_df          : DataFrame with columns event_id, timestamp, …
-        controller_kwargs : passed through to predict()
-        """
-        import pandas as pd
-        df_norm = normalize_columns(event_df.copy())
-        feats   = extract_session_features(df_norm)
-        return self.predict(feats, **controller_kwargs)
+        result["event_count"] = int(behaviour["n_events"])
+        result["behaviour"] = {k: behaviour[k] for k in DASHBOARD_INDICATORS
+                               if float(behaviour.get(k, 0)) > 0}
+        result["ppo_observation"] = [round(float(v), 4) for v in obs]
+        return result
 
 
 # ---------------------------------------------------------------------------
-# CLI smoke-test
+# CLI smoke test
 # ---------------------------------------------------------------------------
+
+def demo_events() -> List[dict]:
+    """A short Kerberoasting + lateral-movement style window on a decoy."""
+    s = "Microsoft-Windows-Sysmon/Operational"
+    return [
+        {"@timestamp": "2026-12-01T10:00:00Z", "EventID": 1, "Channel": s,
+         "Hostname": "WS-FIN-07", "User": "CORP\\j.khan",
+         "Image": r"C:\Windows\System32\cmd.exe",
+         "CommandLine": 'net group "Domain Admins" /domain'},
+        {"@timestamp": "2026-12-01T10:00:05Z", "EventID": 4769, "Channel": "Security",
+         "Hostname": "DC01", "TargetUserName": "j.khan",
+         "ServiceName": "svc_sql_backup", "TicketEncryptionType": "0x17"},
+        {"@timestamp": "2026-12-01T10:00:09Z", "EventID": 4769, "Channel": "Security",
+         "Hostname": "DC01", "TargetUserName": "j.khan",
+         "ServiceName": "svc_web", "TicketEncryptionType": "0x17"},
+        {"@timestamp": "2026-12-01T10:00:20Z", "EventID": 4624, "Channel": "Security",
+         "Hostname": "FS-DECOY-01", "TargetUserName": "svc_sql_backup", "LogonType": 3},
+        {"@timestamp": "2026-12-01T10:00:21Z", "EventID": 5140, "Channel": "Security",
+         "Hostname": "FS-DECOY-01", "SubjectUserName": "svc_sql_backup",
+         "ShareName": "\\\\*\\Finance$"},
+    ]
+
 
 def _smoke_test() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     predictor = ADAPTPredictor()
-
-    # Simulate a lateral-movement session
-    test_feats = {
-        "attacker_activity":    0.80,
-        "discovery_activity":   0.60,
-        "credential_access":    0.70,
-        "lateral_movement":     0.90,
-        "decoy_interaction":    0.50,
-        "information_gain":     0.65,
-        "detection":            1.0,
-        "attacker_progression": 0.75,
-    }
-
-    result = predictor.predict(
-        test_feats,
-        previous_action     = 1,
-        exposed_decoys      = 2,
-        decoy_pool_size     = 4,
-        monitoring_level    = 2,
-        last_action_success = True,
-    )
-
-    print("\n" + "=" * 50)
-    print("  ADAPT Predictor Smoke Test")
-    print("=" * 50)
-    print(f"  Attack phase : {result['attack_phase_name']}  (label={result['attack_phase']})")
-    print(f"  Confidence   : {result['confidence']:.4f}")
-    print(f"  Risk score   : {result['risk_score']:.4f}")
+    result = predictor.predict_events(demo_events(), previous_action=1,
+                                      exposed_decoys=2, monitoring_level=1)
+    print("\n" + "=" * 60)
+    print("  ADAPT LightGBM predictor — smoke test")
+    print("=" * 60)
+    print(f"  Phase        : {result['attack_phase_name']} (confidence {result['confidence']:.2f})")
+    print(f"  Risk         : {result['risk_score']:.2f} ({result['risk_level']})")
+    if "ad_attack" in result:
+        print(f"  AD attack    : {result['ad_attack']} (confidence {result['ad_attack_confidence']:.2f})"
+              f" - {result['ad_attack_description']}")
+    print(f"  Probabilities: {result['probabilities']}")
+    print(f"  Indicators   : {result['behaviour']}")
     print(f"  PPO obs[12]  : {result['ppo_observation']}")
-    print(f"  Probs        : {result['probabilities']}")
-    print("  PASS ✓")
-    print("=" * 50)
+    print("=" * 60)
 
 
 if __name__ == "__main__":
     import argparse
-    p = argparse.ArgumentParser()
-    p.add_argument("--test", action="store_true")
-    a = p.parse_args()
-    if a.test:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test", action="store_true")
+    if ap.parse_args().test:
         _smoke_test()
     else:
-        p.print_help()
+        ap.print_help()

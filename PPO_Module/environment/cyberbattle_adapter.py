@@ -19,6 +19,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 
+import numpy as np
 from cyberbattle.simulation import model as m
 
 from environment.adapt_scenario import (
@@ -28,6 +29,32 @@ from environment.adapt_scenario import (
 )
 
 LOGGER = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Attacker behaviour profiles (ADAPT custom, on native action sampling)
+# ---------------------------------------------------------------------------
+# Every attacker step draws `PROFILE_CANDIDATES` valid native actions and
+# picks one with probability proportional to the profile's weight for the
+# action's category. Categories are read from the simulator's own
+# vulnerability definitions (the outcome the vulnerability *would* have);
+# the attacker never sees ADAPT state. "random" is the upstream random
+# agent. Profiles give PPO different behaviours to adapt to (proposal 4.3:
+# "modify the deception environment in response to at least two different
+# attacker behavioural patterns").
+ATTACKER_PROFILES: Dict[str, Dict[str, float]] = {
+    "random": {},
+    # harvests credentials and re-uses them -> rotating fake creds pays off
+    "credential_harvester": {"credential": 8.0, "connect": 5.0, "discovery": 1.0,
+                             "data": 0.2, "escalation": 1.0, "other": 0.3},
+    # hunts for documents / data -> fresh fake documents keep it engaged
+    "data_thief": {"data": 10.0, "discovery": 3.0, "credential": 0.5,
+                   "connect": 0.5, "escalation": 0.5, "other": 0.3},
+    # moves between machines as fast as possible
+    "lateral_mover": {"connect": 8.0, "escalation": 4.0, "credential": 2.0,
+                      "discovery": 1.0, "data": 0.2, "other": 0.3},
+}
+PROFILE_NAMES: List[str] = list(ATTACKER_PROFILES)
+PROFILE_CANDIDATES = 12
 
 
 @dataclass
@@ -40,6 +67,8 @@ class AttackerActionRecord:
     reward: float
     succeeded: bool           # native reward > 0
     touched_decoy: bool        # action referenced a decoy node
+    credential: Optional[str] = None   # connect: credential the attacker used
+    stale_credential: bool = False     # connect with a rotated-out honeytoken
 
 
 @dataclass
@@ -52,6 +81,11 @@ class AttackerTurnResult:
     lateral_moves: int = 0
     customer_data_found: int = 0
     escalations: int = 0
+    # Deception-specific measurements (what the defender actually wants):
+    decoys_discovered: int = 0          # decoy nodes newly discovered this turn
+    decoy_credentials_leaked: int = 0   # credentials leaked by decoy-touching actions
+    decoy_customer_data: int = 0        # planted documents opened on decoys
+    real_nodes_compromised: int = 0     # NEW real (non-decoy) nodes owned this turn
     owned_node_count: int = 0
     discovered_node_count: int = 0
     total_reward: float = 0.0
@@ -66,8 +100,15 @@ class CyberBattleAdapter:
         attacker_steps_per_turn: int = 3,
         maximum_node_count: int = 24,
         maximum_total_credentials: int = 100,
+        attacker_profiles: Optional[List[str]] = None,
     ):
         self.attacker_steps_per_turn = attacker_steps_per_turn
+        self.attacker_profiles = list(attacker_profiles or ["random"])
+        unknown = set(self.attacker_profiles) - set(ATTACKER_PROFILES)
+        if unknown:
+            raise ValueError(f"unknown attacker profiles: {sorted(unknown)}")
+        self.profile = self.attacker_profiles[0]
+        self._rng = np.random.default_rng(0)
         self.gym_env = new_adapt_cyberbattle_env(
             maximum_node_count=maximum_node_count,
             maximum_total_credentials=maximum_total_credentials,
@@ -117,7 +158,17 @@ class CyberBattleAdapter:
     # Episode control
     # ------------------------------------------------------------------
 
-    def reset(self, seed: Optional[int] = None) -> None:
+    def reset(self, seed: Optional[int] = None, profile: Optional[str] = None) -> None:
+        """Native reset. The attacker profile is `profile` if given, else
+        drawn (seeded) from the configured profile list."""
+        self._rng = np.random.default_rng(seed)
+        if profile is not None:
+            if profile not in ATTACKER_PROFILES:
+                raise ValueError(f"unknown attacker profile: {profile}")
+            self.profile = profile
+        else:
+            self.profile = self.attacker_profiles[
+                int(self._rng.integers(len(self.attacker_profiles)))]
         observation, _ = self.gym_env.reset(seed=seed)
         # The attacker's action sampler draws from the discriminated-union
         # space RNG, which Gymnasium does not seed on env.reset. Seed it
@@ -136,14 +187,16 @@ class CyberBattleAdapter:
     def run_attacker_turn(self) -> AttackerTurnResult:
         """Run `attacker_steps_per_turn` simulator steps with the native
         random-action mechanism and report measured outcomes."""
-        result = AttackerTurnResult(owned_node_count=len(self.owned_node_ids()))
+        owned_before = set(self.owned_node_ids())
+        result = AttackerTurnResult(owned_node_count=len(owned_before))
         result.discovered_node_count = len(self._discovered_nodes)
+        known_decoys = {n for n in self._discovered_nodes if self.is_decoy(n)}
 
         for _ in range(self.attacker_steps_per_turn):
             if result.done:
                 break
             try:
-                action = self.gym_env.sample_valid_action()
+                action = self._choose_attacker_action()
             except Exception:  # pragma: no cover - no valid action available
                 LOGGER.warning("No valid attacker action available; ending turn")
                 result.done = True
@@ -170,13 +223,78 @@ class CyberBattleAdapter:
             )
             result.new_credentials_discovered += used_slots
             result.lateral_moves += int(observation["lateral_move"])
-            result.customer_data_found += int(observation["customer_data_found"])
+            customer_data = int(observation["customer_data_found"])
+            result.customer_data_found += customer_data
             if int(observation["escalation"]) > 0:
                 result.escalations += 1
 
-        result.owned_node_count = len(self.owned_node_ids())
+            if record.touched_decoy:
+                result.decoy_credentials_leaked += used_slots
+                result.decoy_customer_data += customer_data
+
+        decoys_now = {n for n in self._discovered_nodes if self.is_decoy(n)}
+        result.decoys_discovered = len(decoys_now - known_decoys)
+
+        owned_after = set(self.owned_node_ids())
+        result.real_nodes_compromised = sum(
+            1 for n in owned_after - owned_before if not self.is_decoy(n)
+        )
+        result.owned_node_count = len(owned_after)
         result.discovered_node_count = len(self._discovered_nodes)
         return result
+
+    # ------------------------------------------------------------------
+    # Profile-driven attacker action choice
+    # ------------------------------------------------------------------
+
+    def _outcome_category(self, vulnerability_id: str, node_id: Optional[str]) -> str:
+        info = self.environment.vulnerability_library.get(vulnerability_id)
+        if info is None and node_id is not None:
+            try:
+                info = self.environment.get_node(node_id).vulnerabilities.get(vulnerability_id)
+            except Exception:
+                info = None
+        if info is None:
+            return "other"
+        outcome = info.outcome
+        if isinstance(outcome, m.LeakedCredentials):
+            return "credential"
+        if isinstance(outcome, m.CustomerData):
+            return "data"
+        if isinstance(outcome, m.LeakedNodesId):
+            return "discovery"
+        if isinstance(outcome, (m.PrivilegeEscalation, m.LateralMove)):
+            return "escalation"
+        return "other"
+
+    def action_category(self, action) -> str:
+        ids = self.gym_env.identifiers
+        if "connect" in action:
+            return "connect"
+        if "local_vulnerability" in action:
+            node_idx, vuln_idx = (int(x) for x in action["local_vulnerability"])
+            return self._outcome_category(ids.local_vulnerabilities[vuln_idx],
+                                          self._node_id_of(node_idx))
+        _src, tgt, vuln_idx = (int(x) for x in action["remote_vulnerability"])
+        return self._outcome_category(ids.remote_vulnerabilities[vuln_idx],
+                                      self._node_id_of(tgt))
+
+    def _choose_attacker_action(self):
+        weights = ATTACKER_PROFILES[self.profile]
+        if not weights:
+            return self.gym_env.sample_valid_action()
+        mask = self.gym_env.compute_action_mask()
+        candidates = []
+        tries = 0
+        while len(candidates) < PROFILE_CANDIDATES and tries < 40 * PROFILE_CANDIDATES:
+            tries += 1
+            action = self.gym_env.sample_action_in_range()
+            if self.gym_env.apply_mask(action, mask):
+                candidates.append(action)
+        if not candidates:
+            return self.gym_env.sample_valid_action()
+        w = np.array([weights.get(self.action_category(a), 1.0) for a in candidates])
+        return candidates[int(self._rng.choice(len(candidates), p=w / w.sum()))]
 
     def _describe_action(self, action) -> AttackerActionRecord:
         """Classify a sampled simulator action (kind + node references)."""
@@ -203,6 +321,14 @@ class CyberBattleAdapter:
             )
         source = self._node_id_of(int(action["connect"][0]))
         target = self._node_id_of(int(action["connect"][1]))
+        credential = None
+        # The public observation does not carry the credential strings
+        # (only a (node, port) matrix), so read the simulator's own cache
+        # read-only. Index semantics are identical to action["connect"][3].
+        cache = getattr(self.gym_env, "_CyberBattleEnv__credential_cache", None) or []
+        cred_index = int(action["connect"][3])
+        if 0 <= cred_index < len(cache):
+            credential = cache[cred_index].credential
         return AttackerActionRecord(
             kind="connect",
             source_node=source or "?",
@@ -210,7 +336,25 @@ class CyberBattleAdapter:
             reward=0.0,
             succeeded=False,
             touched_decoy=self.is_decoy(target),
+            credential=credential,
+            stale_credential=self._is_stale_honeytoken(target, credential),
         )
+
+    def _is_stale_honeytoken(self, target: Optional[str], credential: Optional[str]) -> bool:
+        """True when the attacker presents a harvested honeytoken that the
+        target decoy does not accept: one ADAPT has rotated out, or one
+        planted on a different decoy (credential stuffing). Either is a
+        high-fidelity detection of credential theft in a real deployment.
+        (CyberBattleEnv clips negative rewards to 0, so the native
+        WRONG_PASSWORD penalty is not visible; the credential is checked.)"""
+        if not (self.is_decoy(target) and credential):
+            return False
+        if not (credential.startswith("adapt_fake_cred_")
+                or credential.startswith("rotated_cred_")):
+            return False
+        node = self.environment.get_node(target)
+        accepted = {c for svc in node.services for c in svc.allowedCredentials}
+        return credential not in accepted
 
     # ------------------------------------------------------------------
     # Decoy exposure (ADAPT custom logic on native machinery)

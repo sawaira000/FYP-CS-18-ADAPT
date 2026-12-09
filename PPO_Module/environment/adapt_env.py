@@ -50,6 +50,7 @@ class ADAPTDeceptionEnv(gym.Env):
         attacker_steps_per_turn: int = 3,
         seed: Optional[int] = None,
         reward_weights: Optional[dict] = None,
+        attacker_profiles: Optional[list] = None,
     ):
         super().__init__()
 
@@ -57,7 +58,8 @@ class ADAPTDeceptionEnv(gym.Env):
         self._initial_seed = seed
 
         self.adapter = CyberBattleAdapter(
-            attacker_steps_per_turn=attacker_steps_per_turn
+            attacker_steps_per_turn=attacker_steps_per_turn,
+            attacker_profiles=attacker_profiles,
         )
         self.action_mapper = DeceptionActionMapper(self.adapter)
         self.reward_function = ADAPTRewardFunction(weights=reward_weights)
@@ -91,8 +93,11 @@ class ADAPTDeceptionEnv(gym.Env):
         self._initial_seed = None
 
         super().reset(seed=selected_seed)
-        # Seed the simulator RNG (native reset with explicit seed).
-        self.adapter.reset(seed=selected_seed)
+        # Seed the simulator RNG (native reset with explicit seed). The
+        # attacker profile is drawn from the configured list unless the
+        # caller fixes it: reset(options={"profile": "data_thief"}).
+        profile = (options or {}).get("profile")
+        self.adapter.reset(seed=selected_seed, profile=profile)
         self.action_mapper.reset()
         self._reset_episode_state()
 
@@ -122,6 +127,14 @@ class ADAPTDeceptionEnv(gym.Env):
         # 3. Measure events.
         decoy_interactions = sum(1 for a in turn.actions if a.touched_decoy)
         succeeded = sum(1 for a in turn.actions if a.succeeded)
+        decoy_successes = sum(
+            1 for a in turn.actions if a.succeeded and a.touched_decoy
+        )
+        deception_intel = (
+            turn.decoys_discovered
+            + turn.decoy_credentials_leaked
+            + turn.decoy_customer_data
+        )
         monitoring = self.action_mapper.monitoring_level
         detections = decoy_interactions if monitoring > 0 else 0
         missed = decoy_interactions if monitoring == 0 else 0
@@ -132,20 +145,18 @@ class ADAPTDeceptionEnv(gym.Env):
         unnecessary = 1 if (succeeded == 0 and decoy_interactions == 0) else 0
 
         events = RewardEvents(
-            attacker_engagement=succeeded / max(len(turn.actions), 1),
+            attacker_engagement=decoy_successes / max(len(turn.actions), 1),
             decoy_interactions=decoy_interactions,
-            information_gain=(
-                turn.new_nodes_discovered
-                + turn.new_credentials_discovered
-                + turn.customer_data_found
-            ),
+            information_gain=deception_intel,
             detection=min(detections, 3),
-            customer_data=turn.customer_data_found,
+            customer_data=turn.decoy_customer_data,
             unnecessary_action=unnecessary if outcome.success else 0,
             repeated_action=1 if repeated else 0,
             missed_detection=missed,
             invalid_action=0 if outcome.success else 1,
             rotation_churn=attacker_held_rotated_creds,
+            content_update=1 if (outcome.success and action in (2, 3, 4)) else 0,
+            real_asset_compromise=turn.real_nodes_compromised,
         )
 
         reward = self.reward_function.calculate(events)
@@ -154,7 +165,11 @@ class ADAPTDeceptionEnv(gym.Env):
         #    call _absorb_turn here; that helper is only used in reset()).
         self.episode_lateral_moves += turn.lateral_moves
         self.episode_decoy_interactions += decoy_interactions
-        self.episode_information_gain += events.information_gain
+        self.episode_information_gain += (
+            turn.new_nodes_discovered
+            + turn.new_credentials_discovered
+            + turn.customer_data_found
+        )
         self.episode_customer_data += turn.customer_data_found
         if detections > 0:
             self.episode_detection = True
@@ -175,6 +190,7 @@ class ADAPTDeceptionEnv(gym.Env):
                 "decoy_interactions": decoy_interactions,
                 "detections": detections,
                 "missed_detections": missed,
+                "real_nodes_compromised": turn.real_nodes_compromised,
                 "reward_events": {
                     "attacker_engagement": events.attacker_engagement,
                     "decoy_interactions": events.decoy_interactions,
@@ -186,6 +202,8 @@ class ADAPTDeceptionEnv(gym.Env):
                     "missed_detection": events.missed_detection,
                     "invalid_action": events.invalid_action,
                     "rotation_churn": events.rotation_churn,
+                    "content_update": events.content_update,
+                    "real_asset_compromise": events.real_asset_compromise,
                 },
             }
         )
@@ -213,13 +231,10 @@ class ADAPTDeceptionEnv(gym.Env):
         self.episode_customer_data += turn.customer_data_found
 
     def _attacker_used_stale_credential(self, turn) -> int:
-        """Count attacker `connect` attempts that failed the native
-        credential check (reward equal to the WRONG_PASSWORD penalty)."""
-        return sum(
-            1
-            for a in turn.actions
-            if a.kind == "connect" and a.reward <= -10.0 and a.touched_decoy
-        )
+        """Count attacker `connect` attempts on a decoy with a honeytoken
+        credential that ADAPT has rotated out (proof the attacker harvested
+        the old fake credential and is re-using it)."""
+        return sum(1 for a in turn.actions if a.kind == "connect" and a.stale_credential)
 
     def _build_observation(self) -> np.ndarray:
         turn = self.last_turn_result
@@ -246,6 +261,7 @@ class ADAPTDeceptionEnv(gym.Env):
 
     def _info(self) -> dict:
         return {
+            "attacker_profile": self.adapter.profile,
             "step": self.current_step,
             "exposed_decoys": len(self.adapter.exposed_decoys),
             "monitoring_level": self.action_mapper.monitoring_level,

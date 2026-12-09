@@ -53,3 +53,10 @@ def test_yaml_loading(tmp_path):
     config.write_text("reward_weights:\n  detection: 0.9\n")
     function = ADAPTRewardFunction.from_yaml(config)
     assert function.weights["detection"] == 0.9
+
+
+def test_real_asset_compromise_is_penalised():
+    function = ADAPTRewardFunction()
+    reward = function.calculate(RewardEvents(real_asset_compromise=2))
+    assert reward == pytest.approx(2 * -1.5)
+    assert reward < 0

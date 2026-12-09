@@ -1,0 +1,10 @@
+AI Modules/
+Datasets/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/logs/
+**/checkpoints/
+**/results/
+*.pyc

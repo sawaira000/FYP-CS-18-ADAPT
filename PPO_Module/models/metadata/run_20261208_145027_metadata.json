@@ -1,0 +1,66 @@
+{
+  "run_name": "run_20261208_145027",
+  "saved_at": "2026-12-08T15:14:19.603041+00:00",
+  "total_timesteps": 200000,
+  "elapsed_seconds": 1427.5,
+  "final_model": "/mnt/d/Final Year project/AI Modules/PPO_Module/models/adapt_ppo_run_20261208_145027.zip",
+  "resumed_from": null,
+  "config": {
+    "project": {
+      "name": "ADAPT",
+      "module": "PPO",
+      "version": "1.0.0",
+      "seed": 42
+    },
+    "environment": {
+      "max_steps": 60,
+      "attacker_steps_per_turn": 3,
+      "action_size": 6,
+      "observation_size": 12,
+      "actions": {
+        "0": "maintain_deception",
+        "1": "expose_new_decoy",
+        "2": "rotate_fake_credentials",
+        "3": "update_fake_documents",
+        "4": "change_decoy_service",
+        "5": "increase_monitoring"
+      }
+    },
+    "training": {
+      "algorithm": "PPO",
+      "total_timesteps": 200000,
+      "learning_rate": 0.0003,
+      "n_steps": 1024,
+      "batch_size": 128,
+      "n_epochs": 10,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.02,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "device": "cpu",
+      "checkpoint_freq": 20480
+    },
+    "smoke": {
+      "total_timesteps": 2048
+    },
+    "evaluation": {
+      "episodes": 30,
+      "seed": 1000
+    }
+  },
+  "reward_weights": {
+    "attacker_engagement": 0.5,
+    "decoy_interaction": 0.6,
+    "information_gain": 0.15,
+    "detection": 1.0,
+    "customer_data": 0.8,
+    "unnecessary_action": -0.4,
+    "repeated_action": -0.3,
+    "missed_detection": -0.5,
+    "invalid_action": -1.0,
+    "rotation_churn": 0.4,
+    "real_asset_compromise": -1.5
+  }
+}
