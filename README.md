@@ -54,13 +54,13 @@ deception environment that **adapts** to the attacker:
 
 ```mermaid
 flowchart LR
-    A[🕵️ Attacker in<br/>decoy network] --> B[📡 Logs &<br/>telemetry]
-    B --> C[🧠 LightGBM<br/>phase + risk]
-    C --> D[♟️ PPO<br/>deception action]
-    D --> E[✍️ Llama 3<br/>fake content]
-    E --> F[🔁 Decoys<br/>reshaped]
+    A["Attacker in decoy network"] --> B["Logs and telemetry"]
+    B --> C["LightGBM: phase and risk"]
+    C --> D["PPO: deception action"]
+    D --> E["Llama 3: fake content"]
+    E --> F["Decoys reshaped"]
     F --> A
-    C --> G[📊 Dashboard<br/>alerts]
+    C --> G["Dashboard alerts"]
     D --> G
 ```
 
