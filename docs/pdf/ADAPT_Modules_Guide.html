@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADAPT — Module Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1f2933; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; color: #0b3d2e; }
+  h2 { font-size: 16pt; color: #0b3d2e; border-bottom: 2px solid #1a7f5a; padding-bottom: 4px; margin: 0 0 10px; }
+  h3 { font-size: 11.5pt; color: #0b3d2e; margin: 14px 0 4px; }
+  p { margin: 4px 0 8px; }
+  ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd2d9; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #e6f4ee; color: #0b3d2e; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .cover { text-align: center; padding-top: 70mm; }
+  .cover .sub { font-size: 13pt; color: #52606d; margin: 4px 0; }
+  .cover .meta { margin-top: 40mm; font-size: 10.5pt; color: #3e4c59; }
+  .tag { display: inline-block; background: #e6f4ee; color: #0b3d2e; border-radius: 10px; padding: 1px 9px; font-size: 9pt; margin-right: 6px; }
+  .tag.warn { background: #fff4e0; color: #8a5300; }
+  .box { border: 1px solid #cbd2d9; border-left: 4px solid #1a7f5a; background: #f7faf9; padding: 7px 10px; margin: 8px 0; border-radius: 3px; }
+  .box.warn { border-left-color: #d97706; background: #fffaf0; }
+  .facts { display: flex; gap: 8px; margin: 6px 0 10px; }
+  .facts div { flex: 1; border: 1px solid #cbd2d9; border-radius: 4px; padding: 5px 8px; font-size: 9pt; }
+  .facts b { display: block; color: #52606d; font-size: 8pt; text-transform: uppercase; letter-spacing: .4px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0; font-size: 9pt; }
+  .flow span.n { border: 1px solid #1a7f5a; background: #e6f4ee; border-radius: 4px; padding: 4px 7px; }
+  .flow span.a { color: #1a7f5a; font-weight: bold; }
+  .small { font-size: 9pt; color: #52606d; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="page cover">
+  <h1>ADAPT</h1>
+  <div class="sub">Autonomous Dynamic AI-Driven Deception Platform for Proactive Attack Detection</div>
+  <div class="sub" style="margin-top:18px;font-size:16pt;color:#0b3d2e;"><b>Module Guide</b></div>
+  <div class="sub">What we will build in each module, and why — in plain language</div>
+  <div class="meta">
+    FYP-CS-18 · Department of Computer Science, Namal University Mianwali<br>
+    Team: Sawaira Tabbasum · Habib-Ur-Rehman · Supervisor: Sir Shahzad Arif<br>
+    Version 1.0 · 9 December 2026 · <i>Plan status: awaiting approval</i>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div class="page">
+  <h2>1. How to read this guide</h2>
+  <p>The ADAPT project is split into <b>12 modules (M0 – M11)</b>. Each module is a block of work with a clear goal and
+  a clear "done" test. We work on <b>one module at a time</b>: plan it, get approval, build it, test it, write the
+  documentation, and only then move on.</p>
+  <p>For every module this guide answers the same questions:</p>
+  <ul>
+    <li><b>In simple words</b> — what the module is, in one or two sentences.</li>
+    <li><b>Why we need it</b> — which part of the proposal it serves.</li>
+    <li><b>What we will do</b> — the actual work, step by step.</li>
+    <li><b>What we will have at the end</b> — the things produced.</li>
+    <li><b>How we know it is finished</b> — the tests it must pass.</li>
+    <li><b>Approvals needed</b> — steps that wait for your "yes" (installs, training, attacks, git changes).</li>
+  </ul>
+
+  <h2 style="margin-top:18px">2. The big picture</h2>
+  <p>ADAPT is a fake (decoy) company network that watches attackers, understands what they are trying to do, and
+  changes itself to keep them busy and reveal more about them. One cycle of the system looks like this:</p>
+  <div class="flow">
+    <span class="n">Attacker touches a decoy</span><span class="a">→</span>
+    <span class="n">Logs collected</span><span class="a">→</span>
+    <span class="n">LightGBM: what is the attacker doing? how risky?</span><span class="a">→</span>
+    <span class="n">PPO: which deception move now?</span><span class="a">→</span>
+    <span class="n">Llama 3: create fresh fake content</span><span class="a">→</span>
+    <span class="n">Decoys updated</span><span class="a">→</span>
+    <span class="n">Dashboard alert</span>
+  </div>
+
+  <h3>The three AI parts</h3>
+  <table>
+    <tr><th>AI part</th><th>Job</th><th>Runs on</th></tr>
+    <tr><td><b>LightGBM</b> (machine learning)</td><td>Looks at attacker activity and labels it, e.g. "discovery", "credential stealing", "lateral movement", with a risk score.</td><td>CPU</td></tr>
+    <tr><td><b>PPO</b> (reinforcement learning)</td><td>Chooses one of 6 deception moves: do nothing, show a new decoy, change fake passwords, change fake documents, change a decoy service, increase monitoring.</td><td>CPU</td></tr>
+    <tr><td><b>Llama 3 via Ollama</b> (local LLM)</td><td>Writes realistic fake documents, file names, usernames and records that match our fake company.</td><td>GPU (GTX 1050 Ti, 4 GB)</td></tr>
+  </table>
+
+  <h3>Where we are today</h3>
+  <table>
+    <tr><th>Part</th><th>Status</th></tr>
+    <tr><td>LightGBM module</td><td>Exists and trained, but accuracy is <b>75.9 %</b> — the proposal needs <b>≥ 80 %</b>.</td></tr>
+    <tr><td>PPO module</td><td>Exists and trained in a simulator (CyberBattleSim). Not yet connected to a real lab.</td></tr>
+    <tr><td>LLM, backend, dashboard, lab, monitoring</td><td>Not started (nothing in the repository yet).</td></tr>
+  </table>
+
+  <h3>Order of the modules</h3>
+  <table>
+    <tr><th>#</th><th>Module</th><th>Owner</th><th>Effort</th><th>When</th></tr>
+    <tr><td>M0</td><td>Foundation &amp; Environment</td><td>Both</td><td>2–3 days</td><td>Dec, week 2</td></tr>
+    <tr><td>M1</td><td>Shared Core &amp; Data Contracts</td><td>Sawaira</td><td>3 days</td><td>Dec, weeks 2–3</td></tr>
+    <tr><td>M2</td><td>Behavioural Analysis (LightGBM)</td><td>Sawaira</td><td>5–7 days</td><td>Dec, weeks 3–4</td></tr>
+    <tr><td>M3</td><td>Adaptive Engine (PPO)</td><td>Sawaira</td><td>4–5 days</td><td>Dec wk 4 – Jan wk 1</td></tr>
+    <tr><td>M4</td><td>Generative Lures (Ollama + Llama 3)</td><td>Sawaira</td><td>4–5 days</td><td>Jan, weeks 1–2</td></tr>
+    <tr><td>M5</td><td>Backend Core (FastAPI)</td><td>Sawaira</td><td>7–9 days</td><td>Jan, weeks 2–4</td></tr>
+    <tr><td>M6</td><td>Deception Lab Infrastructure</td><td>Habib</td><td>8–10 days</td><td>Dec – Jan (in parallel)</td></tr>
+    <tr><td>M7</td><td>Monitoring &amp; Telemetry</td><td>Habib</td><td>4–5 days</td><td>Jan, weeks 3–4</td></tr>
+    <tr><td>M8</td><td>Action Executor &amp; Honeytoken Registry</td><td>Both</td><td>5–6 days</td><td>Feb, weeks 1–2</td></tr>
+    <tr><td>M9</td><td>Admin Dashboard (React)</td><td>Sawaira</td><td>8–9 days</td><td>Feb, weeks 1–3</td></tr>
+    <tr><td>M10</td><td>Attack Scenarios &amp; Evaluation</td><td>Both</td><td>6–8 days</td><td>Feb wk 4 – Mar wk 2</td></tr>
+    <tr><td>M11</td><td>Hardening, Security Testing &amp; Final Delivery</td><td>Both</td><td>5–6 days</td><td>Mar, weeks 2–4</td></tr>
+  </table>
+  <p class="small">Total: about 61–76 working days for one person. With two people working in parallel this fits the
+  time left (9 Dec 2026 → 31 Mar 2027) with 2–3 weeks to spare.</p>
+</div>
+
+<!-- M0 -->
+<div class="page">
+  <h2>M0 — Foundation &amp; Environment</h2>
+  <div class="facts"><div><b>Owner</b>Both</div><div><b>Effort</b>2–3 days</div><div><b>Depends on</b>Nothing</div><div><b>Proposal link</b>Base for all work</div></div>
+  <div class="box"><b>In simple words:</b> get the computer and the code repository ready so that everything we build later can actually run and be tested.</div>
+  <h3>Why we need it</h3>
+  <p>Right now this PC cannot run either existing module: Python 3.15 has no ML libraries, WSL (needed for the PPO
+  simulator) is not installed, Docker is missing, and the training datasets are not on the machine. The repository also
+  has some housekeeping problems (a deleted <code>.gitignore</code>, cache files and an 18.8 MB log file committed).</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Install Python 3.11 alongside 3.15 and create a project virtual environment (<code>.venv</code>).</li>
+    <li>Install WSL2 + Ubuntu with Python 3.10 and Microsoft CyberBattleSim (for PPO training/tests).</li>
+    <li>Install Docker Engine inside WSL2 (for the decoy lab later).</li>
+    <li>Write pinned requirement files so every team member installs the same versions.</li>
+    <li>Restore the root <code>.gitignore</code>; stop tracking <code>__pycache__</code> files and the large training log.</li>
+    <li>Remove hard-coded personal paths (<code>/home/Khan/…</code>, <code>D:\Final Year project\…</code>) and move them into config files.</li>
+    <li>Create a <code>data/</code> folder (not uploaded to GitHub) and download the datasets (Mordor, EVTX-ATTACK-SAMPLES, etc.).</li>
+    <li>Add a <code>.env.example</code> file showing which settings/secrets exist, without real values.</li>
+    <li>Run the existing LightGBM and PPO tests and record the results as our starting point.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>Working Python, WSL and Docker environments.</li><li>A clean repository.</li><li>Datasets in place.</li><li>A "baseline" test report and an updated setup guide.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>Tests of both existing modules run (results written down; any failures listed as known issues).</li>
+  <li>No cache files, logs or datasets tracked in git; no personal paths in the code.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> each software install (Python 3.11, WSL2, Docker, packages), admin commands, dataset downloads, deleting/untracking files, and the git commit.</div>
+</div>
+
+<!-- M1 -->
+<div class="page">
+  <h2>M1 — Shared Core &amp; Data Contracts</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>3 days</div><div><b>Depends on</b>M0</div><div><b>Proposal link</b>Org profile (FR-01), all modules</div></div>
+  <div class="box"><b>In simple words:</b> agree on one common "language" (data formats) that all parts of ADAPT use to talk to each other, before writing the parts themselves.</div>
+  <h3>Why we need it</h3>
+  <p>LightGBM was trained on <b>Windows</b> security events, but our lab decoys (SSH, web, database, file share) produce
+  <b>Linux and application</b> logs. If every module invents its own format, nothing will fit together. Defining the
+  formats first prevents expensive rewrites later.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Create a small shared Python package <code>adapt_core/</code>.</li>
+    <li>Define the main data shapes (with automatic validation):
+      <ul>
+        <li><b>CanonicalEvent</b> — one log event in a single standard form (time, source, IP, account, event type, resource, command, result).</li>
+        <li><b>Session</b> — a group of events from the same attacker.</li>
+        <li><b>Classification</b> — LightGBM's answer (attack phase, confidence, risk).</li>
+        <li><b>DeceptionDecision</b> — PPO's chosen action.</li>
+        <li><b>GeneratedArtefact</b> — a fake document/credential created by the LLM.</li>
+        <li><b>Alert</b> and <b>OrgProfile</b> (the fake company's departments, naming rules, asset types).</li>
+      </ul></li>
+    <li>Write a mapping table: Windows event IDs, Samba AD, SSH, web and database log lines → canonical event types.</li>
+    <li>Add a configuration loader (YAML files + environment variables), standard logging, and a file-integrity checker for model files.</li>
+    <li>Create an example organisation profile (<code>config/org_profile.example.yaml</code>).</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>The <code>adapt_core</code> package and a <code>docs/data-contracts.md</code> document explaining each format.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>Every data shape has tests with good and bad examples (bad input is rejected with a clear message).</li>
+  <li>Both existing modules can import the package without errors.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> you review and approve the data formats before they are coded.</div>
+</div>
+
+<!-- M2 -->
+<div class="page">
+  <h2>M2 — Behavioural Analysis (LightGBM)</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>5–7 days</div><div><b>Depends on</b>M0, M1</div><div><b>Proposal link</b>FR-08, success criterion SC-3 (≥ 80 %)</div></div>
+  <div class="box"><b>In simple words:</b> make the "detective" model reliable — it must tell what the attacker is doing (and how dangerous it is) with at least 80 % accuracy.</div>
+  <h3>Why we need it</h3>
+  <p>The current model reaches 75.9 % accuracy, and only 49 % when all classes are weighted equally, mainly because one
+  class ("post-exploitation") has far more examples than the others. The proposal requires ≥ 80 %.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Reproduce the existing training result on this PC (to confirm our starting point).</li>
+    <li>Fix the list of behaviour classes (recommended 5: reconnaissance/discovery, credential access, lateral movement, privilege escalation/persistence, other post-exploitation).</li>
+    <li>Study the confusion matrix: which classes are mixed up and why.</li>
+    <li>Improve step by step, measuring after each change: class balancing/weights, feature review and pruning, threshold tuning.</li>
+    <li>Use session-grouped cross-validation so the same attack never appears in both training and test data (honest accuracy).</li>
+    <li>Define the <b>risk score</b> clearly (attack-phase severity × confidence, raised if a honeytoken is used).</li>
+    <li>Make the predictor accept the new <b>CanonicalEvent</b> format from M1.</li>
+    <li>Save each new model as a new version (never overwrite the old one) with a "model card" describing data, metrics and limits.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A new, versioned LightGBM model with a full training report.</li><li>A fast predictor function the backend can call.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>Accuracy ≥ 80 % <b>and</b> macro-F1 ≥ 0.65, no class with recall below 50 %.</li>
+  <li>Prediction takes ≤ 50 ms per time window; all predictor tests pass.</li>
+  <li>Note: the final 80 % check on <i>our own lab data</i> happens in M10.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> every training run (CPU, about 15–30 minutes each).</div>
+</div>
+
+<!-- M3 -->
+<div class="page">
+  <h2>M3 — Adaptive Engine (PPO)</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>4–5 days</div><div><b>Depends on</b>M0 (WSL), M1</div><div><b>Proposal link</b>FR-09, SC-4 (reacts to ≥ 2 behaviours)</div></div>
+  <div class="box"><b>In simple words:</b> confirm the "decision-maker" really makes good, behaviour-dependent choices, and prepare it to work with real lab data instead of only the simulator.</div>
+  <h3>Why we need it</h3>
+  <p>PPO was trained inside Microsoft's CyberBattleSim simulator. To use it in the real lab, it must receive the same
+  12 input numbers with the same meaning, and we need evidence that it performs better than simple strategies.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Run the existing PPO tests in WSL and confirm they pass on this PC.</li>
+    <li>Re-run the evaluation: PPO vs. a random strategy vs. a fixed strategy, over at least 10 random seeds and for each attacker type (random, credential harvester, data thief, lateral mover).</li>
+    <li>Check that the 12-number observation built by the LightGBM→PPO bridge means exactly the same as in the simulator.</li>
+    <li>Build an <b>observation adapter</b> that creates those 12 numbers from live sessions in the lab.</li>
+    <li>Package a light "inference only" version that runs on Windows without the simulator.</li>
+    <li>Produce charts showing that PPO picks <b>different actions for different attacker behaviours</b> (evidence for SC-4).</li>
+    <li>Retrain only if the evaluation fails (with a revised reward).</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>An evaluation report with numbers and charts.</li><li>The observation adapter and an inference wrapper for the backend.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>PPO beats both baselines on at least 2 attacker types (clear statistical difference).</li>
+  <li>Action choices differ between at least 2 attacker types; a decision takes ≤ 20 ms.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> any retraining (about 1 hour on CPU per 300 000 steps).</div>
+</div>
+
+<!-- M4 -->
+<div class="page">
+  <h2>M4 — Generative Lures (Ollama + Llama 3)</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>4–5 days</div><div><b>Depends on</b>M1</div><div><b>Proposal link</b>FR-10, SC-5</div></div>
+  <div class="box"><b>In simple words:</b> use a local AI model (no internet) to write believable fake company content — documents, file names, usernames, fake passwords, database records and emails.</div>
+  <h3>Why we need it</h3>
+  <p>Static decoys look the same every time and experienced attackers notice. Fresh content that matches the fake
+  company (and what the attacker seems interested in) keeps the deception convincing.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Install Ollama and download Llama 3 8B (4-bit, ~4.7 GB) plus a smaller 3B model as a fast fallback.</li>
+    <li>Write prompt templates for each content type (document, file name, credential, DB rows, email).</li>
+    <li>Feed the model only <b>structured, safe inputs</b>: the org profile + the attacker's interest (e.g. "finance documents"). Raw attacker-typed text is never put into prompts (protects against prompt injection).</li>
+    <li>Ask for JSON output and validate it (format, length, no real secrets or personal data, nothing executable).</li>
+    <li>Fake credentials follow clear rules and are recorded so any use of them can trigger an alert (used in M8).</li>
+    <li>Add caching, time-outs, retries and graceful failure if the model is unavailable.</li>
+    <li>Measure speed of 8B vs 3B on our GTX 1050 Ti and choose defaults.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>An <code>LLM_Module</code> library + a command-line tool to generate content, with sample outputs.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>≥ 95 % of generated items pass validation; average relevance ≥ 4/5 (rated by both team members on 20 samples).</li>
+  <li>Speed within targets (≤ 60 s per item with 8B, ≤ 20 s with 3B); system keeps working when Ollama is off.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> installing Ollama and downloading the models.</div>
+</div>
+
+<!-- M5 -->
+<div class="page">
+  <h2>M5 — Backend Core (FastAPI)</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>7–9 days</div><div><b>Depends on</b>M1–M4</div><div><b>Proposal link</b>FR-12, FR-14 (feedback loop)</div></div>
+  <div class="box"><b>In simple words:</b> build the "brain stem" of ADAPT — the server that receives logs, runs the AI parts in the right order, stores everything, and sends live updates to the dashboard.</div>
+  <h3>Why we need it</h3>
+  <p>The three AI parts are separate programs. Something must connect them into the continuous loop described in the
+  proposal, keep records, and protect access.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Create the FastAPI application with a versioned API (<code>/api/v1</code>) and automatic API documentation.</li>
+    <li>Design the database (SQLite to start): sessions, events, classifications, actions, generated content, alerts, users, audit log.</li>
+    <li>Build the processing pipeline: receive logs → convert to canonical format → group into sessions → LightGBM → observation adapter → PPO → action → LLM (in the background) → alert.</li>
+    <li>Add a <b>WebSocket</b> channel that pushes new alerts and actions to the dashboard instantly.</li>
+    <li>Security: login with hashed passwords, tokens, roles (admin, analyst, log-sender), rate limits, input validation, audit log.</li>
+    <li>Operating modes: <b>Adaptive</b> (ADAPT decides), <b>Static</b> (baseline, no changes), <b>Approval</b> (admin confirms each action), plus an emergency <b>kill switch</b>.</li>
+    <li>A <b>replay tool</b> that feeds recorded attack logs from the datasets, so the whole loop can be tested before the lab exists.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A running backend with documented API, database and a working replay demo.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>A replayed attack produces classification → action → alert, all saved in the database.</li>
+  <li>Security tests pass (no login → refused; wrong role → refused); ≥ 85 % of the code covered by tests; log → alert within 5 s.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> the database design, and installing the backend packages.</div>
+</div>
+
+<!-- M6 -->
+<div class="page">
+  <h2>M6 — Deception Lab Infrastructure</h2>
+  <div class="facts"><div><b>Owner</b>Habib</div><div><b>Effort</b>8–10 days</div><div><b>Depends on</b>M0 (WSL, Docker)</div><div><b>Proposal link</b>FR-02/03/04, SC-1, isolation</div></div>
+  <div class="box"><b>In simple words:</b> build the fake company network itself — a fake Active Directory with trap accounts, plus decoy servers, file shares and a database — completely isolated from anything real.</div>
+  <h3>Why we need it</h3>
+  <p>This is the environment the attacker interacts with. Without it there is nothing to monitor, adapt or evaluate.
+  It is Habib's track in the proposal and can be built in parallel with M2–M5.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Set up Active Directory (recommended: Samba AD in Docker to save RAM; alternative: Windows Server trial VM) using the departments and naming rules from the org profile.</li>
+    <li>Plant <b>honeytokens</b> (traps): lure user accounts, fake service accounts with SPNs (Kerberoasting bait), a fake Group Policy file with a fake password.</li>
+    <li>Create decoy services in containers: file share (SMB) with fake documents, database with fake records, SSH server, internal web site.</li>
+    <li>Create a separate attacker container (with standard penetration-testing tools) that can reach <b>only</b> the decoys.</li>
+    <li>Isolate the networks: decoys cannot reach the internet, the host PC, or the ADAPT control side.</li>
+    <li>Harden containers: no root, no privileged mode, memory limits.</li>
+    <li>Write a one-command "start" and "reset lab" script for repeatable experiments.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A <code>Lab/</code> folder with Docker Compose files, setup scripts and a lab build guide.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>At least 3 categories of decoy resources deployed: servers, accounts/credentials, documents/shares (SC-1).</li>
+  <li>Isolation tests pass; enumeration, password spraying and Kerberoasting work from the attacker container against decoys only; lab resets in ≤ 5 min.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> choice of Samba vs Windows Server, downloading images, and every attack run (only inside our own lab).</div>
+</div>
+
+<!-- M7 -->
+<div class="page">
+  <h2>M7 — Monitoring &amp; Telemetry</h2>
+  <div class="facts"><div><b>Owner</b>Habib</div><div><b>Effort</b>4–5 days</div><div><b>Depends on</b>M1, M6 (and M5 to receive data)</div><div><b>Proposal link</b>FR-05/06, SC-2 (100 % logged)</div></div>
+  <div class="box"><b>In simple words:</b> record everything the attacker does in the lab, in one central place, and deliver it to the backend in the standard format.</div>
+  <h3>Why we need it</h3>
+  <p>The AI can only react to what it sees. The proposal requires that <b>100 %</b> of interactions with decoys are recorded.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Install Grafana Loki (central log storage) and a log shipper (Grafana Alloy recommended; Promtail as named in the proposal is now deprecated).</li>
+    <li>Collect logs from every decoy: AD logins and Kerberos tickets, file-share access, SSH logins and commands, web requests, database queries.</li>
+    <li>Write <b>normalizers</b> that turn each log type into the CanonicalEvent format from M1.</li>
+    <li>Send the events to the backend's ingestion endpoint.</li>
+    <li>Build a "ground truth" logger for test scenarios: it records what the attacker actually did, so we can prove nothing was missed.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A working log pipeline from lab → Loki → backend, with parsers for every decoy.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>In a scripted scenario, every attacker action appears as an event (100 % coverage).</li>
+  <li>Delay from log line to backend ≤ 3 s; every normalizer has unit tests.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> installing Loki/Alloy containers.</div>
+</div>
+
+<!-- M8 -->
+<div class="page">
+  <h2>M8 — Action Executor &amp; Honeytoken Registry</h2>
+  <div class="facts"><div><b>Owner</b>Both</div><div><b>Effort</b>5–6 days</div><div><b>Depends on</b>M4, M5, M6, M7</div><div><b>Proposal link</b>FR-11 (dynamic reshaping), SC-4</div></div>
+  <div class="box"><b>In simple words:</b> make PPO's decisions actually happen in the lab, and keep a list of every trap we planted so that any use of one immediately raises an alarm.</div>
+  <h3>Why we need it</h3>
+  <p>Until now PPO's actions only change the simulator. Here they start changing the real (lab) environment — this is
+  what makes ADAPT "adaptive" instead of static.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Implement each PPO action for the lab:
+      <ul>
+        <li><b>Expose new decoy</b> — start or reveal another decoy server.</li>
+        <li><b>Rotate fake credentials</b> — change passwords/SPNs of lure accounts.</li>
+        <li><b>Update fake documents</b> — place new LLM-generated files in decoy shares.</li>
+        <li><b>Change decoy service</b> — switch a decoy's service or port.</li>
+        <li><b>Increase monitoring</b> — raise logging detail on decoys.</li>
+      </ul></li>
+    <li>Make every action safe: only allowed operations, repeatable without duplicates, reversible (rollback), and written to the audit log.</li>
+    <li>Build the <b>honeytoken registry</b>: every fake account, password, document and decoy is registered.</li>
+    <li>Raise a high-priority alert whenever a registered honeytoken is used.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A working executor connected to the backend, and the honeytoken registry.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>Each of the 5 actions has a test proving the lab changed as expected and an audit record exists.</li>
+  <li>Rollback works; using a fake credential triggers an alert within 5 s.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> the first live execution against the lab.</div>
+</div>
+
+<!-- M9 -->
+<div class="page">
+  <h2>M9 — Admin Dashboard (React)</h2>
+  <div class="facts"><div><b>Owner</b>Sawaira</div><div><b>Effort</b>8–9 days</div><div><b>Depends on</b>M5</div><div><b>Proposal link</b>FR-13, SC-6</div></div>
+  <div class="box"><b>In simple words:</b> the screen the security analyst uses to watch attacks live, see what ADAPT decided, and control the system.</div>
+  <h3>Why we need it</h3>
+  <p>The proposal's live demonstration must show attacker sessions, alerts, accessed resources, classifications, risk
+  and adaptive actions.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Draw simple wireframes (screen sketches) for approval first.</li>
+    <li>Build these pages with React + TypeScript:
+      <ul>
+        <li><b>Login</b> (with roles).</li>
+        <li><b>Overview</b> — key numbers and a live activity feed.</li>
+        <li><b>Sessions</b> — list of attackers and a timeline of what each did.</li>
+        <li><b>Alerts</b> — with "acknowledge" button.</li>
+        <li><b>Deception state</b> — active decoys, honeytokens, generated content.</li>
+        <li><b>Actions</b> — log of PPO decisions and the approval queue.</li>
+        <li><b>Org profile</b> editor and <b>Settings</b> (mode switch, kill switch).</li>
+      </ul></li>
+    <li>Connect to the backend's WebSocket for instant updates.</li>
+    <li>Show attacker-typed text strictly as plain text (prevents script injection into the dashboard).</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A working web dashboard connected to the backend.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>All SC-6 items visible in a replay demo; component tests pass.</li>
+  <li>Automated browser test: login → open a session → acknowledge an alert → switch mode; analysts cannot see admin controls.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> wireframes, and installing the npm packages.</div>
+</div>
+
+<!-- M10 -->
+<div class="page">
+  <h2>M10 — Attack Scenarios, Dataset &amp; Evaluation</h2>
+  <div class="facts"><div><b>Owner</b>Both</div><div><b>Effort</b>6–8 days</div><div><b>Depends on</b>M2–M9</div><div><b>Proposal link</b>SC-2, SC-3, SC-4, SC-7</div></div>
+  <div class="box"><b>In simple words:</b> attack our own lab in a controlled way, record the results, and prove with numbers that ADAPT works better than a normal static honeypot setup.</div>
+  <h3>Why we need it</h3>
+  <p>This module produces the evidence for the success criteria and the results chapter of the report.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Write at least 4 scripted attack scenarios run from the attacker container: AD enumeration, password spraying, Kerberoasting, lateral movement / file theft.</li>
+    <li>Record and label these sessions → the <b>controlled attacker-session dataset</b> named in the proposal.</li>
+    <li>Test LightGBM on this dataset (the official 80 % check); retrain with lab data if needed.</li>
+    <li>Run each scenario at least 5 times in <b>Static mode</b> and 5 times in <b>Adaptive mode</b>.</li>
+    <li>Measure engagement and intelligence: time the attacker spends in the deception, number of decoys touched, number of different techniques observed, honeytoken uses, time to first detection.</li>
+    <li>Compare the two modes with statistics and charts.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>An evaluation report with all success-criteria evidence, plus the raw results archived.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>Every success criterion (SC-1 to SC-7) has evidence, or any shortfall is clearly documented and explained.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> each attack run (inside our lab only) and any retraining.</div>
+</div>
+
+<!-- M11 -->
+<div class="page">
+  <h2>M11 — Hardening, Security Testing &amp; Final Delivery</h2>
+  <div class="facts"><div><b>Owner</b>Both</div><div><b>Effort</b>5–6 days</div><div><b>Depends on</b>All modules</div><div><b>Proposal link</b>SC-8, security/isolation testing</div></div>
+  <div class="box"><b>In simple words:</b> make sure ADAPT itself is secure, finish all documents, and prepare the final demonstration.</div>
+  <h3>Why we need it</h3>
+  <p>A security tool must not become a weakness. The supervisor also needs complete documentation and a working demo.</p>
+  <h3>What we will do</h3>
+  <ol>
+    <li>Review the threat model: what an attacker inside the decoys could try against ADAPT itself.</li>
+    <li>Check all libraries for known vulnerabilities (<code>pip-audit</code>, <code>npm audit</code>) and fix serious ones.</li>
+    <li>Re-test login, roles, rate limits, input validation and AI prompt-injection defences.</li>
+    <li>Re-test network isolation of the lab.</li>
+    <li>Scan the repository for accidentally committed secrets.</li>
+    <li>Finish documentation: user manual, API reference, lab build guide, model cards, evaluation report.</li>
+    <li>Prepare the demo script, record the demo video, and make the presentation slides.</li>
+  </ol>
+  <h3>What we will have at the end</h3>
+  <ul><li>A hardened prototype, complete documentation, demo video and slides.</li></ul>
+  <h3>How we know it is finished</h3>
+  <ul><li>No open high/critical security findings; all documents complete.</li>
+  <li>The full demo runs from a clean start by following only the written instructions.</li></ul>
+  <div class="box warn"><b>Approvals needed:</b> every security scan.</div>
+</div>
+
+<!-- DECISIONS + GLOSSARY -->
+<div class="page" style="font-size:9.5pt;"><style>.tight td,.tight th{padding:3px 6px;font-size:9pt}</style>
+  <h2>Decisions waiting for approval</h2>
+  <table class="tight">
+    <tr><th>#</th><th>Decision</th><th>Recommendation</th></tr>
+    <tr><td>D-01</td><td>Module order</td><td>M0 → M11, one at a time</td></tr>
+    <tr><td>D-02</td><td>Python versions</td><td>3.11 on Windows; 3.10 in WSL only for the simulator</td></tr>
+    <tr><td>D-03</td><td>Active Directory</td><td>Samba AD in Docker (saves ~3–4 GB RAM vs a Windows Server VM)</td></tr>
+    <tr><td>D-04</td><td>Docker</td><td>Docker Engine inside WSL2</td></tr>
+    <tr><td>D-05</td><td>Database</td><td>SQLite</td></tr>
+    <tr><td>D-06</td><td>Logging</td><td>Grafana Loki + Grafana Alloy</td></tr>
+    <tr><td>D-07</td><td>LLM</td><td>Llama 3 8B (4-bit), 3B as fallback</td></tr>
+    <tr><td>D-08</td><td>Behaviour classes</td><td>5 classes instead of the current 4</td></tr>
+    <tr><td>D-09</td><td>PPO learning</td><td>Trained beforehand, frozen during demos (no live learning)</td></tr>
+    <tr><td>D-10</td><td>Demo mode</td><td>Approval mode available for the live demo</td></tr>
+    <tr><td>D-11</td><td>Recommended additions</td><td>Accept (see missing-requirements.md)</td></tr>
+    <tr><td>D-12</td><td>Dashboard</td><td>React with TypeScript</td></tr>
+  </table>
+  <p class="small">Open question: has any lab work (Active Directory, trap accounts, decoys) been built outside the repository?</p>
+
+  <h2 style="margin-top:16px">Glossary</h2>
+  <table class="tight">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Decoy / honeypot</td><td>A fake server, share or service that real users never touch, so any access is suspicious.</td></tr>
+    <tr><td>Honeytoken</td><td>A fake account, password, file or record planted as a trap; using it reveals the attacker.</td></tr>
+    <tr><td>Active Directory (AD)</td><td>The system companies use to manage users, computers and passwords.</td></tr>
+    <tr><td>Kerberoasting</td><td>An attack that requests service tickets to crack service-account passwords offline.</td></tr>
+    <tr><td>Password spraying</td><td>Trying one common password against many accounts.</td></tr>
+    <tr><td>Lateral movement</td><td>An attacker moving from one machine to another inside the network.</td></tr>
+    <tr><td>LightGBM</td><td>A fast machine-learning model for tabular data (classification).</td></tr>
+    <tr><td>PPO</td><td>Proximal Policy Optimization — a reinforcement-learning method that learns which action to take.</td></tr>
+    <tr><td>Ollama / Llama 3</td><td>A tool to run AI language models locally / the language model itself.</td></tr>
+    <tr><td>Telemetry</td><td>Logs and measurements collected from systems.</td></tr>
+    <tr><td>Static baseline</td><td>The same lab with adaptation switched off, used for comparison.</td></tr>
+    <tr><td>Prompt injection</td><td>Hiding instructions in text so an AI model follows the attacker instead of us.</td></tr>
+  </table>
+  <p class="small">Detailed technical versions of this guide: docs/module-plan.md, docs/development-roadmap.md, docs/testing-strategy.md, docs/security-plan.md, docs/ml-plan.md.</p>
+</div>
+
+</body>
+</html>

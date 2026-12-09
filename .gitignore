@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------
+# ADAPT — root .gitignore
+# ---------------------------------------------------------------
+
+# Datasets (≈22 GB, third-party, re-downloadable — see docs/datasets.md)
+Datasets/
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / local config (commit only *.example files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Training output and logs
+logs/
+results/
+checkpoints/
+*.log
+train_full_out.txt
+smoke_out.txt
+pytest_out.txt
+
+# Node / dashboard
+node_modules/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Local scratch
+notepad
