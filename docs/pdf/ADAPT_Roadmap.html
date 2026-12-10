@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADAPT — Development Roadmap</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  @page wide { size: A4 landscape; margin: 12mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1f2933; font-size: 10.3pt; line-height: 1.48; margin: 0; }
+  h1 { font-size: 28pt; margin: 0 0 6px; color: #0b3d2e; }
+  h2 { font-size: 15.5pt; color: #0b3d2e; border-bottom: 2px solid #1a7f5a; padding-bottom: 4px; margin: 0 0 10px; }
+  h3 { font-size: 11.3pt; color: #0b3d2e; margin: 12px 0 4px; }
+  p { margin: 4px 0 8px; }
+  ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.3pt; }
+  th, td { border: 1px solid #cbd2d9; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #e6f4ee; color: #0b3d2e; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f1f4f6; padding: 0 3px; border-radius: 2px; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; background: #f1f4f6; border: 1px solid #d9e2ec; border-radius: 4px; padding: 6px 8px; margin: 4px 0 8px; white-space: pre-wrap; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .wide { page: wide; }
+  .cover { text-align: center; padding-top: 62mm; }
+  .cover .sub { font-size: 13pt; color: #52606d; margin: 4px 0; }
+  .cover .meta { margin-top: 38mm; font-size: 10.3pt; color: #3e4c59; }
+  .box { border: 1px solid #cbd2d9; border-left: 4px solid #1a7f5a; background: #f7faf9; padding: 7px 10px; margin: 8px 0; border-radius: 3px; }
+  .box.warn { border-left-color: #d97706; background: #fffaf0; }
+  .box.start { border-left-color: #1d4ed8; background: #eff6ff; }
+  .small { font-size: 8.8pt; color: #52606d; }
+  .kpis { display: flex; gap: 8px; margin: 8px 0 12px; }
+  .kpis div { flex: 1; border: 1px solid #cbd2d9; border-radius: 5px; padding: 7px 9px; text-align: center; }
+  .kpis b { display: block; font-size: 16pt; color: #0b3d2e; }
+  .kpis span { font-size: 8.5pt; color: #52606d; }
+  /* Gantt */
+  table.gantt { font-size: 8pt; table-layout: fixed; }
+  table.gantt th, table.gantt td { padding: 3px 2px; text-align: center; }
+  table.gantt td.name { text-align: left; padding-left: 5px; width: 190px; }
+  table.gantt td.own { width: 42px; }
+  .b { background: #1a7f5a; } .h { background: #2563eb; } .both { background: #7c3aed; } .ms { background: #d97706; color: #fff; font-weight: bold; }
+  .legend span { display: inline-block; padding: 1px 8px; margin-right: 8px; color: #fff; border-radius: 3px; font-size: 8.5pt; }
+  /* dependency diagram */
+  .dep { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0 12px; font-size: 8.8pt; }
+  .dep div { border: 1px solid #1a7f5a; border-radius: 4px; padding: 5px; text-align: center; background: #e6f4ee; }
+  .dep div.h { background: #dbeafe; border-color: #2563eb; color: #1f2933; }
+  .dep div.both { background: #ede9fe; border-color: #7c3aed; color: #1f2933; }
+  .dep div.arrow { border: none; background: none; color: #52606d; }
+  .check li { list-style: none; margin-left: -16px; }
+  .dense { font-size: 9.6pt; line-height: 1.38; } .dense table { font-size: 8.7pt; margin: 4px 0 7px; } .dense td, .dense th { padding: 3px 5px; } .dense h3 { margin: 8px 0 3px; } .dense .box { padding: 5px 9px; margin: 6px 0; }
+  .check li::before { content: "☐ "; color: #1a7f5a; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="page cover">
+  <h1>ADAPT</h1>
+  <div class="sub">Autonomous Dynamic AI-Driven Deception Platform for Proactive Attack Detection</div>
+  <div class="sub" style="margin-top:18px;font-size:17pt;color:#0b3d2e;"><b>Development Roadmap</b></div>
+  <div class="sub">From today to the final demo: what we do, in what order, and where we start</div>
+  <div class="meta">
+    FYP-CS-18 · Department of Computer Science, Namal University Mianwali<br>
+    Team: Sawaira Tabbasum · Habib-Ur-Rehman · Supervisor: Sir Shahzad Arif<br>
+    Version 1.0 · 10 December 2026 · Covers 10 Dec 2026 → 31 Mar 2027 (16 weeks)<br>
+    <i>Status: proposed — work begins once the plan decisions are approved</i>
+  </div>
+</div>
+
+<!-- 1. WHERE WE ARE -->
+<div class="page">
+  <h2>1. Where we are today (10 December 2026)</h2>
+  <div class="kpis">
+    <div><b>16</b><span>weeks to final demo</span></div>
+    <div><b>12</b><span>modules (M0–M11)</span></div>
+    <div><b>2 / 12</b><span>parts already exist</span></div>
+    <div><b>61–76</b><span>person-days of work</span></div>
+  </div>
+  <table>
+    <tr><th>Area</th><th>Status</th><th>What it means for the roadmap</th></tr>
+    <tr><td>GitHub repository</td><td>✅ Organized, README + docs pushed</td><td>Clean base; all new work goes here</td></tr>
+    <tr><td>Documentation &amp; plan</td><td>✅ Proposal analysis, architecture, module plan, testing, security, ML plans</td><td>We can start building as soon as decisions are approved</td></tr>
+    <tr><td>LightGBM module</td><td>🟡 Trained, 75.9 % accuracy</td><td>Needs improvement to reach ≥ 80 % (M2)</td></tr>
+    <tr><td>PPO module</td><td>🟢 Trained in simulator</td><td>Needs re-verification and connection to real data (M3)</td></tr>
+    <tr><td>Datasets</td><td>🟡 On PC (22 GB) except Mordor</td><td>Mordor download in M0</td></tr>
+    <tr><td>Development tools</td><td>❌ No ML Python packages, no WSL, no Docker</td><td><b>First blocker — fixed in M0</b></td></tr>
+    <tr><td>LLM, backend, lab, monitoring, dashboard</td><td>⚪ Not started</td><td>Built in M4–M9</td></tr>
+  </table>
+
+  <h2 style="margin-top:14px">2. The big picture: 5 phases</h2>
+  <table>
+    <tr><th>Phase</th><th>Dates</th><th>Modules</th><th>Goal</th><th>Ends with</th></tr>
+    <tr><td><b>A. Foundation</b></td><td>10 – 20 Dec</td><td>M0, M1</td><td>Working tools, clean repo, shared data formats</td><td>Everything installs and runs</td></tr>
+    <tr><td><b>B. AI core</b></td><td>21 Dec – 17 Jan</td><td>M2, M3, M4</td><td>The three AI parts work and are tested on their own</td><td><b>MS1</b> (3 Jan) + LLM done</td></tr>
+    <tr><td><b>C. Platform</b></td><td>11 Jan – 31 Jan</td><td>M5 (+ M6, M7 in parallel)</td><td>Backend connects the AI parts; lab and logging built</td><td><b>MS2</b> (31 Jan)</td></tr>
+    <tr><td><b>D. Live system</b></td><td>1 – 21 Feb</td><td>M8, M9</td><td>Real lab changes itself; dashboard shows everything live</td><td><b>MS3</b> (21 Feb)</td></tr>
+    <tr><td><b>E. Prove &amp; deliver</b></td><td>22 Feb – 31 Mar</td><td>M10, M11</td><td>Attack tests, comparison with static baseline, security, final docs and demo</td><td><b>MS4</b> (14 Mar), <b>MS5</b> (31 Mar)</td></tr>
+  </table>
+
+  <h3>How the modules depend on each other</h3>
+  <div class="dep">
+    <div>M0<br>Foundation</div><div class="arrow">→</div><div>M1<br>Contracts</div><div class="arrow">→</div><div>M2 · M3 · M4<br>AI parts</div><div>M5<br>Backend</div>
+    <div class="h">M6<br>Lab (Habib)</div><div class="arrow">→</div><div class="h">M7<br>Monitoring</div><div class="arrow">→</div><div class="both">M8<br>Executor</div><div>M9<br>Dashboard</div>
+  </div>
+  <p class="small">The AI track (green, Sawaira) and the lab track (blue, Habib) run side by side after M0 and join at M8.
+  Purple = both members. M10 (evaluation) and M11 (delivery) need everything else finished.</p>
+</div>
+
+<!-- 3. START HERE -->
+<div class="page dense">
+  <h2>3. START HERE — Module M0: Foundation &amp; Environment</h2>
+  <div class="box start"><b>Our first module.</b> Nothing else can run until this PC has the right tools. Target: <b>10 – 13 December</b> (2–3 working days).
+  Every install below waits for your approval first; nothing is installed automatically.</div>
+
+  <h3>Step 0 — Before we start (today)</h3>
+  <ul class="check">
+    <li>Approve the 12 plan decisions (D-01 … D-12, section 9) or tell us what to change.</li>
+    <li>Confirm whether any lab work (Active Directory, trap accounts, decoys) already exists outside the repo.</li>
+    <li>Give the go-ahead: <b>"Start Module M0."</b></li>
+  </ul>
+
+  <h3>Day 1 — Python and WSL</h3>
+  <table>
+    <tr><th style="width:28%">Task</th><th>How (reference — run only after approval)</th><th style="width:22%">Check it worked</th></tr>
+    <tr><td>Install Python 3.11 next to 3.15</td><td><code>winget install Python.Python.3.11</code></td><td><code>py -3.11 --version</code></td></tr>
+    <tr><td>Create project virtual environment</td><td><code>py -3.11 -m venv .venv</code> in the repo root</td><td><code>.venv\Scripts\python --version</code></td></tr>
+    <tr><td>Install WSL2 + Ubuntu 22.04 (admin, needs a restart)</td><td><code>wsl --install -d Ubuntu-22.04</code></td><td><code>wsl -l -v</code> shows VERSION 2</td></tr>
+  </table>
+
+  <h3>Day 2 — Simulator and Docker (inside WSL)</h3>
+  <table>
+    <tr><th style="width:28%">Task</th><th>How</th><th style="width:22%">Check it worked</th></tr>
+    <tr><td>Python 3.10 venv for CyberBattleSim</td><td>Ubuntu 22.04 ships Python 3.10; create <code>~/cbs-venv</code></td><td><code>python3 --version</code> = 3.10</td></tr>
+    <tr><td>Install CyberBattleSim + PPO requirements</td><td><code>pip install -e Datasets/CyberBattleSim-main</code>, then <code>pip install -r "AI Modules/PPO_Module/requirements.txt"</code></td><td><code>python -c "import cyberbattle"</code></td></tr>
+    <tr><td>Install Docker Engine</td><td>Docker's official apt repository (no Docker Desktop)</td><td><code>docker run hello-world</code></td></tr>
+  </table>
+
+  <h3>Day 3 — Repository, data and baseline</h3>
+  <table>
+    <tr><th style="width:28%">Task</th><th>How</th><th style="width:22%">Check it worked</th></tr>
+    <tr><td>Pin dependencies</td><td><code>requirements/base.txt</code>, <code>ml.txt</code>, <code>dev.txt</code> with exact versions</td><td>Fresh venv installs cleanly</td></tr>
+    <tr><td>Remove hard-coded paths</td><td><code>/home/Khan/...</code> and <code>D:\Final Year project\...</code> → config + <code>.env.example</code></td><td>Search finds no personal paths</td></tr>
+    <tr><td>Fix dataset clone remote (KI-12)</td><td>Point <code>attack_data</code> back to <code>splunk/attack_data</code></td><td><code>git remote -v</code></td></tr>
+    <tr><td>Download Mordor dataset</td><td>OTRF Security-Datasets into <code>Datasets/</code></td><td>Folder present, loader finds it</td></tr>
+    <tr><td>Baseline test run</td><td>LightGBM tests (Windows venv), PPO tests (WSL)</td><td>Results written to history.md</td></tr>
+    <tr><td>Commit &amp; push</td><td>One commit for M0, after your OK</td><td>GitHub shows it</td></tr>
+  </table>
+  <div class="box"><b>M0 is finished when:</b> both modules' tests run on this PC (results recorded honestly), no caches/logs/datasets are in git,
+  no personal paths remain, and <code>docs/setup.md</code> lets a teammate reproduce the setup.</div>
+</div>
+
+<!-- 4. NEXT: M1 + phase B -->
+<div class="page dense">
+  <h2>4. Next steps after M0</h2>
+
+  <h3>Module M1 — Shared Core &amp; Data Contracts (14 – 20 December, Sawaira)</h3>
+  <table>
+    <tr><th style="width:16%">Day</th><th>Work</th></tr>
+    <tr><td>Day 1</td><td>Draft the data formats: CanonicalEvent, Session, Classification, DeceptionDecision, GeneratedArtefact, Alert, OrgProfile → <b>you review</b></td></tr>
+    <tr><td>Day 2</td><td>Build the <code>adapt_core</code> package with validation; config loader (YAML + env); logging; model-file integrity check</td></tr>
+    <tr><td>Day 3</td><td>Log-to-event mapping table (Windows, Samba AD, SSH, web, DB); example org profile; tests for every format; docs</td></tr>
+  </table>
+  <p class="small">At the same time Habib starts <b>M6 (lab)</b>: choose Samba AD vs Windows Server, draft the Docker Compose layout and network isolation plan.</p>
+
+  <h3>Phase B — AI core (21 December – 17 January)</h3>
+  <table>
+    <tr><th style="width:14%">Module</th><th style="width:18%">Dates</th><th>Main work</th><th style="width:26%">Done when</th></tr>
+    <tr><td><b>M2</b> LightGBM</td><td>21 Dec – 1 Jan</td><td>Reproduce 75.9 % → fix class list → balance classes → tune → new versioned model + risk score</td><td>≥ 80 % accuracy, macro-F1 ≥ 0.65</td></tr>
+    <tr><td><b>M3</b> PPO</td><td>29 Dec – 7 Jan</td><td>Re-run tests &amp; evaluation (≥10 seeds) → observation adapter → Windows inference wrapper</td><td>Beats baselines; different actions for ≥2 behaviours</td></tr>
+    <tr><td><b>M4</b> LLM</td><td>4 – 14 Jan</td><td>Ollama + Llama 3 8B / 3B → prompt templates → JSON validation → speed tests</td><td>≥95 % valid; relevance ≥4/5</td></tr>
+  </table>
+  <div class="box"><b>Milestone MS1 — 3 January:</b> shared formats done, LightGBM and PPO verified on this PC.</div>
+
+  <h3>Phase C — Platform (11 – 31 January)</h3>
+  <table>
+    <tr><th style="width:14%">Module</th><th style="width:18%">Dates</th><th>Main work</th><th style="width:26%">Done when</th></tr>
+    <tr><td><b>M5</b> Backend</td><td>11 – 31 Jan</td><td>FastAPI, database, login &amp; roles, processing pipeline, WebSocket, modes, replay tool</td><td>Replayed attack → classification → action → alert</td></tr>
+    <tr><td><b>M6</b> Lab</td><td>14 Dec – 17 Jan</td><td>Active Directory + honeytokens, decoy share/DB/SSH/web, attacker container, isolation, reset script</td><td>≥3 resource types; isolation tests pass</td></tr>
+    <tr><td><b>M7</b> Monitoring</td><td>18 – 31 Jan</td><td>Loki + Alloy, parsers for every decoy, ingestion into backend, ground-truth logger</td><td>100 % of interactions recorded</td></tr>
+  </table>
+  <div class="box"><b>Milestone MS2 — 31 January:</b> the full loop works end-to-end using replayed attack data.</div>
+
+  <h3>Phase D — Live system (1 – 21 February)</h3>
+  <table>
+    <tr><th style="width:14%">Module</th><th style="width:18%">Dates</th><th>Main work</th><th style="width:26%">Done when</th></tr>
+    <tr><td><b>M8</b> Executor</td><td>1 – 14 Feb</td><td>PPO actions change the real lab; honeytoken registry; alert on any trap use</td><td>All 5 actions verified + rollback</td></tr>
+    <tr><td><b>M9</b> Dashboard</td><td>1 – 21 Feb</td><td>Wireframes → React pages → live WebSocket updates</td><td>All required views in a live demo</td></tr>
+  </table>
+  <div class="box"><b>Milestone MS3 — 21 February:</b> live attacker in the lab → ADAPT adapts → dashboard shows it.</div>
+</div>
+
+<!-- 5. GANTT (landscape) -->
+<div class="page wide">
+  <h2>5. Week-by-week timeline</h2>
+  <p class="legend"><span class="b">Sawaira (AI / backend / UI)</span><span class="h">Habib (lab / monitoring)</span><span class="both">Both</span><span class="ms">Milestone</span></p>
+  <table class="gantt">
+    <tr><th style="width:190px;text-align:left">Module</th><th style="width:42px">Owner</th>
+      <th>W1<br>10–13<br>Dec</th><th>W2<br>14–20<br>Dec</th><th>W3<br>21–27<br>Dec</th><th>W4<br>28 Dec–<br>3 Jan</th><th>W5<br>4–10<br>Jan</th><th>W6<br>11–17<br>Jan</th><th>W7<br>18–24<br>Jan</th><th>W8<br>25–31<br>Jan</th>
+      <th>W9<br>1–7<br>Feb</th><th>W10<br>8–14<br>Feb</th><th>W11<br>15–21<br>Feb</th><th>W12<br>22–28<br>Feb</th><th>W13<br>1–7<br>Mar</th><th>W14<br>8–14<br>Mar</th><th>W15<br>15–21<br>Mar</th><th>W16<br>22–31<br>Mar</th></tr>
+    <tr><td class="name">M0 Foundation &amp; Environment</td><td class="own">Both</td><td class="both"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M1 Shared Core &amp; Contracts</td><td class="own">S</td><td></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M2 LightGBM</td><td class="own">S</td><td></td><td></td><td class="b"></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M3 PPO</td><td class="own">S</td><td></td><td></td><td></td><td class="b"></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M4 LLM (Ollama + Llama 3)</td><td class="own">S</td><td></td><td></td><td></td><td></td><td class="b"></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M5 Backend (FastAPI)</td><td class="own">S</td><td></td><td></td><td></td><td></td><td></td><td class="b"></td><td class="b"></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M6 Deception Lab</td><td class="own">H</td><td></td><td class="h"></td><td class="h"></td><td class="h"></td><td class="h"></td><td class="h"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M7 Monitoring &amp; Telemetry</td><td class="own">H</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="h"></td><td class="h"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M8 Executor &amp; Honeytokens</td><td class="own">Both</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="both"></td><td class="both"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M9 Dashboard (React)</td><td class="own">S</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="b"></td><td class="b"></td><td class="b"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">Isolation &amp; security checks</td><td class="own">H</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="h"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="name">M10 Attacks &amp; Evaluation</td><td class="own">Both</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="both"></td><td class="both"></td><td class="both"></td><td></td><td></td></tr>
+    <tr><td class="name">M11 Hardening &amp; Delivery</td><td class="own">Both</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="both"></td><td class="both"></td><td class="both"></td></tr>
+    <tr><td class="name"><b>Milestones</b></td><td class="own"></td><td></td><td></td><td></td><td class="ms">MS1</td><td></td><td></td><td></td><td class="ms">MS2</td><td></td><td></td><td class="ms">MS3</td><td></td><td></td><td class="ms">MS4</td><td></td><td class="ms">MS5</td></tr>
+  </table>
+  <p class="small">W3–W4 include the winter holidays; M2/M3 may slip into W5. Buffer: M10 can start in W12 even if M9 polish continues.
+  Weekly supervisor check-in recommended every Monday with a 1-page progress note generated from history.md.</p>
+  <table style="font-size:8.8pt">
+    <tr><th>Milestone</th><th>Date</th><th>What must be true</th><th>Evidence</th></tr>
+    <tr><td><b>MS1</b></td><td>3 Jan</td><td>Shared formats done; LightGBM and PPO verified on this PC</td><td>Test reports, new LightGBM model card, PPO evaluation report</td></tr>
+    <tr><td><b>MS2</b></td><td>31 Jan</td><td>Backend runs the full loop on replayed data; lab and logging built</td><td>Replay demo, API docs, lab isolation test results</td></tr>
+    <tr><td><b>MS3</b></td><td>21 Feb</td><td>Live attack in lab → ADAPT adapts → dashboard shows it</td><td>Recorded live demo</td></tr>
+    <tr><td><b>MS4</b></td><td>14 Mar</td><td>ADAPT vs static baseline evaluated; all success criteria checked</td><td>Evaluation report with statistics</td></tr>
+    <tr><td><b>MS5</b></td><td>31 Mar</td><td>Hardened system, final documents, demo video, slides</td><td>Supervisor acceptance</td></tr>
+  </table>
+</div>
+
+<!-- 6. PHASE E + WORKFLOW -->
+<div class="page dense">
+  <h2>6. Phase E — Prove &amp; deliver (22 February – 31 March)</h2>
+  <table>
+    <tr><th style="width:14%">Module</th><th style="width:18%">Dates</th><th>Main work</th><th style="width:26%">Done when</th></tr>
+    <tr><td><b>M10</b> Evaluation</td><td>22 Feb – 14 Mar</td><td>≥4 scripted attack scenarios in our own lab; live classification shown on the dashboard (no dataset recorded); 80 % result from the public test set; 5 runs Static vs 5 runs Adaptive; engagement metrics; statistics</td><td>Evidence for every success criterion SC-1 … SC-7</td></tr>
+    <tr><td><b>M11</b> Delivery</td><td>8 – 31 Mar</td><td>Threat-model review; dependency audit; security re-tests; one-command install &amp; run package; final docs (user manual, API, lab guide, model cards); demo script, video, slides</td><td>No open high/critical findings; whole system starts with one command from a clean PC</td></tr>
+  </table>
+
+  <h3 style="margin-top:12px">What we deliver: four components in one package</h3>
+  <table>
+    <tr><th style="width:24%">Component</th><th style="width:14%">Modules</th><th>What it is</th></tr>
+    <tr><td><b>1. AI modules</b></td><td>M2, M3, M4</td><td>LightGBM (behaviour + risk), PPO (deception decisions), Llama 3 (fake content). Trained and tested on <b>public datasets only</b>.</td></tr>
+    <tr><td><b>2. Seeding scripts</b></td><td>M6, M8</td><td>Fill the deception network with fake AD users, service accounts, credentials, shares, documents and DB records; re-seed when PPO acts.</td></tr>
+    <tr><td><b>3. Deception VLAN</b> (lab)</td><td>M6, M7, M8</td><td>Isolated Docker network with decoys, logging and an attacker container. Runs and demonstrates the trained models; no dataset is recorded from it.</td></tr>
+    <tr><td><b>4. Dashboard</b></td><td>M5, M9</td><td>FastAPI backend that connects everything + React dashboard with live sessions, alerts and actions.</td></tr>
+  </table>
+  <div class="box"><b>Final package (M11):</b> one command (Docker Compose + setup script) installs and starts the deception VLAN, seeding, AI services, backend and dashboard together.</div>
+
+  <h2 style="margin-top:14px">7. How every module is run</h2>  <ol>
+    <li><b>Plan</b> — short implementation plan for the module (files, steps, tests).</li>
+    <li><b>Approve</b> — you approve the plan and any installs, downloads, training runs or attack runs.</li>
+    <li><b>Build</b> — implement in small, reviewable steps.</li>
+    <li><b>Test</b> — unit, integration and module-specific tests; results recorded honestly, including failures.</li>
+    <li><b>Fix &amp; verify</b> — fix bugs, re-run the full test suite (regression).</li>
+    <li><b>Document</b> — update docs and the <code>history.md</code> files.</li>
+    <li><b>Commit &amp; push</b> — after your OK; one clear commit per module (or per step for large modules).</li>
+    <li><b>Report &amp; stop</b> — summary of results and open issues; the next module starts only when you say so.</li>
+  </ol>
+
+  <h3>Approval gates (things that always wait for your "yes")</h3>
+  <table>
+    <tr><th>Gate</th><th>Modules</th></tr>
+    <tr><td>Installing software or packages; admin commands</td><td>M0, M4, M5, M6, M7, M9</td></tr>
+    <tr><td>Downloading datasets or models</td><td>M0 (Mordor), M4 (Llama 3 ≈ 4.7 GB)</td></tr>
+    <tr><td>Training runs (CPU)</td><td>M2 (15–30 min each), M3 (≈1 h if retraining), M10</td></tr>
+    <tr><td>Database design</td><td>M5</td></tr>
+    <tr><td>Attack runs (own lab only) and security scans</td><td>M6, M10, M11</td></tr>
+    <tr><td>First live change to the lab by ADAPT</td><td>M8</td></tr>
+    <tr><td>Git commit / push</td><td>Every module</td></tr>
+  </table>
+</div>
+
+<!-- 7. RISKS + DECISIONS -->
+<div class="page">
+  <h2>8. Risks and what we do about them</h2>
+  <table>
+    <tr><th style="width:32%">Risk</th><th style="width:12%">Level</th><th>Plan</th></tr>
+    <tr><td>Lab track (AD, decoys) is behind the proposal schedule</td><td>High</td><td>Start M6 in week 2 in parallel; Samba AD in Docker keeps it small; the backend replay tool lets other work continue without the lab</td></tr>
+    <tr><td>LightGBM below 80 % on the public test set, or weaker on live deception-network logs</td><td>High</td><td>Shared event format, class balancing, honest balanced metrics; public datasets only</td></tr>
+    <tr><td>16 GB RAM not enough to run everything at once</td><td>Medium</td><td>Samba instead of Windows Server VM, Loki instead of Elastic, 3B LLM fallback, generate content between attack phases</td></tr>
+    <tr><td>WSL2 / Docker installation problems on this PC</td><td>Medium</td><td>Done first (M0) so problems surface early; fallback: second machine</td></tr>
+    <tr><td>Llama 3 8B too slow on the 4 GB GPU</td><td>Medium</td><td>Background generation, caching, 3B model fallback</td></tr>
+    <tr><td>PPO behaves differently on the real lab than in the simulator</td><td>Medium</td><td>Observation adapter with identical meaning; approval mode for demos</td></tr>
+    <tr><td>Schedule slips</td><td>Medium</td><td>Strict "done" tests per module; cut list below</td></tr>
+  </table>
+  <p><b>Cut list if we fall behind</b> (removed in this order, none affects the core success criteria): email artefacts from the LLM →
+  decoy database records → approval-mode UI → org-profile editor page (profile stays a config file).</p>
+
+  <h2 style="margin-top:14px">9. Decisions needed before we start</h2>
+  <table>
+    <tr><th>#</th><th>Decision</th><th>Recommendation</th><th style="width:12%">Approve?</th></tr>
+    <tr><td>D-01</td><td>Module order</td><td>M0 → M11, one at a time</td><td>☐</td></tr>
+    <tr><td>D-02</td><td>Python versions</td><td>3.11 on Windows; 3.10 in WSL only for the simulator</td><td>☐</td></tr>
+    <tr><td>D-03</td><td>Active Directory</td><td>Samba AD in Docker (saves ~3–4 GB RAM)</td><td>☐</td></tr>
+    <tr><td>D-04</td><td>Docker</td><td>Docker Engine inside WSL2</td><td>☐</td></tr>
+    <tr><td>D-05</td><td>Database</td><td>SQLite</td><td>☐</td></tr>
+    <tr><td>D-06</td><td>Logging</td><td>Grafana Loki + Grafana Alloy</td><td>☐</td></tr>
+    <tr><td>D-07</td><td>LLM</td><td>Llama 3 8B (4-bit), 3B fallback</td><td>☐</td></tr>
+    <tr><td>D-08</td><td>Behaviour classes</td><td>5 classes instead of 4</td><td>☐</td></tr>
+    <tr><td>D-09</td><td>PPO learning</td><td>Trained beforehand, frozen in demos</td><td>☐</td></tr>
+    <tr><td>D-10</td><td>Demo mode</td><td>Approval mode available</td><td>☐</td></tr>
+    <tr><td>D-11</td><td>Recommended additions</td><td>Accept (missing-requirements.md)</td><td>☐</td></tr>
+    <tr><td>D-12</td><td>Dashboard</td><td>React + TypeScript</td><td>☐</td></tr>
+  </table>
+  <div class="box start"><b>To begin:</b> approve the decisions above (all, or tell us which to change) and say <b>"Start Module M0"</b>.
+  Day 1 of M0 is installing Python 3.11 and WSL2.</div>
+  <p class="small">Related documents: Module Guide (docs/ADAPT_Modules_Guide.pdf), docs/module-plan.md, docs/development-roadmap.md,
+  docs/testing-strategy.md, docs/security-plan.md, docs/ml-plan.md.</p>
+</div>
+
+</body>
+</html>

@@ -48,7 +48,7 @@
 | ML: robustness | Missing fields / shuffled order / empty window | No crash; empty → "insufficient data" |
 | Performance | Inference per window | p95 ≤ 50 ms on CPU |
 | Regression | Fixed fixture predictions | Unchanged unless model version bumped |
-| Integration (M10) | Lab session dataset | Accuracy ≥ 0.80 (SC-3) |
+| Final SC-3 check | Held-out public test split (sessions never seen in training) | Accuracy ≥ 0.80 (SC-3) |
 
 ### M3 PPO
 | Test | Expected | Pass/fail |

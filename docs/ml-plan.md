@@ -44,8 +44,9 @@ Speeds above are estimates; M4 will measure real tokens/s before choosing defaul
 ## 5. Per-model plan
 ### LightGBM (M2, M10)
 Fix taxonomy (D-08) → canonical-event features → class weighting / balanced sampling → grouped CV → threshold/
-calibration → risk score = f(phase severity, confidence, honeytoken hit, activity rate) → model card. Validate on lab
-dataset (SC-3) in M10.
+calibration → risk score = f(phase severity, confidence, honeytoken hit, activity rate) → model card. Public datasets
+only: SC-3 (≥80 %) is measured on a held-out, session-grouped public test split. In M10 the model only *runs* on live
+deception-network logs for demonstration.
 ### PPO (M3)
 Reproduce evaluation → verify observation semantics → adapter → demonstrate behaviour-dependent actions (SC-4).
 Retraining with a revised reward only if evaluation fails.

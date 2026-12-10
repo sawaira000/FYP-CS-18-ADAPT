@@ -14,6 +14,18 @@ M0 → M1 → M2 ─┐
 ```
 M2/M3/M4 depend only on M1; M6/M7 (lab track) depend only on M0 and can be done by the other team member in parallel.
 
+### The four main components (agreed 2026-12-10) → modules
+| Component | Modules | Notes |
+|---|---|---|
+| 1. AI modules (LightGBM, PPO, Llama 3) | M2, M3, M4 | Trained/evaluated on **public datasets only** (Mordor, EVTX-ATTACK-SAMPLES, attack_data, EVTX-to-MITRE, CyberBattleSim); Llama 3 is pre-trained, not trained by us |
+| 2. Seeding scripts | M6 (initial seeding), M8 (re-seeding on PPO actions) | Fill the deception network from the org profile: fake AD users, SPN service accounts, GPP password lure, shares, documents, DB records; Llama 3 output used when re-seeding |
+| 3. Deception VLAN (the lab / deception network) | M6, M7, M8 | Isolated Docker network with decoys, logging and attacker container. **Kept in scope.** It runs and demonstrates the trained models; no dataset is recorded from it |
+| 4. Dashboard | M5 (backend), M9 (React UI) | Integrates all components; live view of sessions, alerts and actions |
+
+M0, M1 (foundation, shared contracts), M10 (evaluation) and M11 (hardening + final package) support all four.
+**Final package:** one-command install & run (Docker Compose + setup script) starting the deception VLAN, seeding,
+AI services, backend and dashboard together — delivered in M11.
+
 ---
 
 ## M0 — Foundation & Environment  (S+H · 2–3 pd)
@@ -47,7 +59,7 @@ Samba / SSH / web / DB log → canonical `event_type`.
 balanced performance (class weighting, feature review, session-grouped CV, threshold tuning); defined risk score;
 model card; versioned artefacts + hashes; `predict` API ≤ 50 ms.
 **Technologies:** LightGBM, scikit-learn, pandas (CPU).
-**Dependencies:** M0 datasets, M1 schemas. Later re-validation on lab dataset in M10.
+**Dependencies:** M0 datasets, M1 schemas. Public datasets only (no self-made data); SC-3 is measured on a held-out public test split.
 **Steps:** reproduce report → error analysis (confusion matrix) → improvements one at a time (each logged) →
 **training runs need approval** → write new model files (never overwrite) → update predictor + tests.
 **Outputs:** new model version, training report, `ml-documentation.md` update.
@@ -130,11 +142,12 @@ WebSocket updates; role-aware UI; escaped rendering of attacker strings.
 **Done when:** all SC-6 items visible in a replay demo; component tests pass; Playwright smoke (login → session → alert)
 passes; no `dangerouslySetInnerHTML`.
 
-## M10 — Attack Scenarios, Dataset & Evaluation  (S+H · 6–8 pd)
-**Purpose:** prove success criteria (SC-2, SC-3, SC-4, SC-7).
+## M10 — Attack Scenarios & Evaluation  (S+H · 6–8 pd)
+**Purpose:** prove success criteria (SC-1, SC-2, SC-3, SC-4, SC-6, SC-7).
 **Features:** scripted scenarios (≥4: AD enumeration, password spraying, Kerberoasting, lateral movement/SMB, data
-theft) run from the attacker container; **controlled attacker-session dataset** recorded and labeled; LightGBM tested on
-it (retrain/fine-tune with approval if < 80 %); ADAPT vs static baseline runs (≥5 repeats each); metrics report.
+theft) run from the attacker container inside the deception network; live classification of each scenario shown on the
+dashboard (demonstration only — no dataset is recorded and no model is retrained on lab data); LightGBM's SC-3 result
+is the held-out public test-set result from M2; ADAPT vs static baseline runs (≥5 repeats each); metrics report.
 **Dependencies:** M2–M9.
 **Done when:** evaluation report with all SC metrics, statistical comparison, and raw results archived.
 

@@ -23,7 +23,7 @@ Hard deadline: final demo/report by end of March 2027 (≈16 weeks from today).
 | 15 | Monitoring: shipper + Loki + normalizers + ingestion | M7 | — |
 | 16 | Executor + honeytoken registry against live lab | M8 | first live execution |
 | 17 | Dashboard wireframes → implementation | M9 | wireframes |
-| 18 | Attack scenarios, lab dataset, ADAPT vs static evaluation | M10 | attack runs (own lab only) |
+| 18 | Attack scenarios in the deception network, ADAPT vs static evaluation | M10 | attack runs (own lab only) |
 | 19 | Security testing, hardening, final docs, demo, slides | M11 | security scans |
 
 ## 2. Timeline (calendar)
@@ -59,7 +59,7 @@ Milestones: **MS1** core contracts + both ML modules verified (Jan 3) · **MS2**
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Lab track (Oct–Jan per proposal) not started in repo | High | High | Confirm status now; Samba-in-Docker keeps M6 small; replay tool lets M5/M9 proceed without lab |
-| LightGBM < 80 % on lab sessions (domain shift public → lab) | High | High | Canonical features, lab dataset in M10, retrain with lab data, report balanced metrics honestly |
+| LightGBM < 80 % on the held-out public test set, or weak on live deception-network logs (domain shift) | High | High | Canonical event features, class balancing, grouped CV on public data only; report balanced metrics honestly |
 | Sim-to-lab gap for PPO | Medium | High | Observation adapter with identical semantics; SC-4 demonstrated by action distributions per behaviour |
 | 16 GB RAM insufficient when lab + LLM + backend run together | Medium | High | RAM budget per compose profile; Samba AD; Loki not Elastic; generate content before/between attack phases; 3B fallback |
 | Llama 3 8B too slow on 4 GB VRAM | Medium | Medium | Async generation + cache + 3B fallback |

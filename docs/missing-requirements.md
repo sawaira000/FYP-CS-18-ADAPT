@@ -48,7 +48,7 @@ WebSockets backend, React dashboard, controlled attacks in lab, static-baseline 
 | ID | Addition |
 |---|---|
 | B5.1 | **Explicit label taxonomy** for behavioural classes (proposal names recon, credential access, lateral movement; code uses 4 classes). |
-| B5.2 | **Controlled attacker-session dataset**: labeled sessions recorded from scripted lab scenarios — the dataset named in SC-3. Public datasets for training, lab sessions for the SC-3 test. |
+| B5.2 | **SC-3 test set (decided 2026-12-10):** no self-made datasets. Training *and* the ≥80 % test use public datasets only (held-out, session-grouped test split). Scripted attacks in the deception network are used for demonstration and the static-baseline comparison, not as a dataset. Confirm wording with supervisor. |
 | B5.3 | Metrics beyond accuracy: balanced accuracy, macro-F1, per-class recall, confusion matrix, session-level accuracy; grouped CV (no session leakage). |
 | B5.4 | Risk score definition (e.g. phase severity × confidence × honeytoken hit) with documented thresholds. |
 | B5.5 | PPO evaluation: mean episode reward, engagement steps, info gain, detection rate vs. random & fixed baselines, per attacker profile, ≥10 seeds. |

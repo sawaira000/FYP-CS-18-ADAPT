@@ -55,6 +55,7 @@
   <p>The ADAPT project is split into <b>12 modules (M0 – M11)</b>. Each module is a block of work with a clear goal and
   a clear "done" test. We work on <b>one module at a time</b>: plan it, get approval, build it, test it, write the
   documentation, and only then move on.</p>
+  <p>The modules build the project's <b>four main components</b>: (1) <b>AI modules</b> — M2 LightGBM, M3 PPO, M4 Llama 3, trained and tested on <b>public datasets only</b>; (2) <b>seeding scripts</b> — M6/M8, fill the deception network with fake accounts, credentials and documents; (3) the <b>Deception VLAN</b> (lab) — M6/M7/M8; (4) the <b>dashboard</b> — M5 backend + M9 React UI. M11 packages everything to install and run with <b>one command</b>.</p>
   <p>For every module this guide answers the same questions:</p>
   <ul>
     <li><b>In simple words</b> — what the module is, in one or two sentences.</li>
@@ -200,7 +201,7 @@
   <h3>How we know it is finished</h3>
   <ul><li>Accuracy ≥ 80 % <b>and</b> macro-F1 ≥ 0.65, no class with recall below 50 %.</li>
   <li>Prediction takes ≤ 50 ms per time window; all predictor tests pass.</li>
-  <li>Note: the final 80 % check on <i>our own lab data</i> happens in M10.</li></ul>
+  <li>All training and testing use <b>public datasets only</b>; the official 80 % check is on a held-out public test set.</li></ul>
   <div class="box warn"><b>Approvals needed:</b> every training run (CPU, about 15–30 minutes each).</div>
 </div>
 
@@ -403,8 +404,8 @@
   <h3>What we will do</h3>
   <ol>
     <li>Write at least 4 scripted attack scenarios run from the attacker container: AD enumeration, password spraying, Kerberoasting, lateral movement / file theft.</li>
-    <li>Record and label these sessions → the <b>controlled attacker-session dataset</b> named in the proposal.</li>
-    <li>Test LightGBM on this dataset (the official 80 % check); retrain with lab data if needed.</li>
+    <li>Show each attack being classified live on the dashboard (demonstration only — we do not record a dataset).</li>
+    <li>Report LightGBM's official 80 % result from the held-out public test set (from M2).</li>
     <li>Run each scenario at least 5 times in <b>Static mode</b> and 5 times in <b>Adaptive mode</b>.</li>
     <li>Measure engagement and intelligence: time the attacker spends in the deception, number of decoys touched, number of different techniques observed, honeytoken uses, time to first detection.</li>
     <li>Compare the two modes with statistics and charts.</li>
@@ -431,6 +432,7 @@
     <li>Re-test network isolation of the lab.</li>
     <li>Scan the repository for accidentally committed secrets.</li>
     <li>Finish documentation: user manual, API reference, lab build guide, model cards, evaluation report.</li>
+    <li>Build the <b>one-command install &amp; run package</b> (Docker Compose + setup script) that starts the whole system.</li>
     <li>Prepare the demo script, record the demo video, and make the presentation slides.</li>
   </ol>
   <h3>What we will have at the end</h3>
