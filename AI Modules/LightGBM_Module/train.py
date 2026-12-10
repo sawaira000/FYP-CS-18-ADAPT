@@ -20,7 +20,7 @@ Usage (from this folder)
 ------------------------
   python train.py                 # uses cached windows if present
   python train.py --rebuild       # re-read the raw datasets
-  python train.py --benign_dir D:\\lab_logs\\benign   # add real benign class
+  python train.py --benign_dir path/to/benign_logs   # add real benign class
   python train.py --max_mordor 3  # quick smoke run
 
 Outputs (models/)

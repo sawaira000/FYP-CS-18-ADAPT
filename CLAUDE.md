@@ -79,6 +79,11 @@ history → requirements → inspect code → plan → approval → implement �
 | `<module>/history.md` | Per-directory logs |
 
 ## 10. Current phase
-Initialization done and proposal analyzed (2026-12-09). Plan: `docs/module-plan.md`, `docs/development-roadmap.md`.
-**Awaiting approval of the plan and decisions D-01…D-12.** Do not implement anything until the user approves and
-explicitly authorizes Module M0. Work one module at a time; never start the next module automatically.
+Plan and decisions D-01…D-12 approved; scope decisions ADR-015 (public datasets only) and ADR-016 (four components,
+12 modules, deception network kept, one-command package). **Module M0 (Foundation & Environment) completed
+2026-12-10** — see `docs/setup.md`. Next: **M1 (Shared Core & Contracts)**, only when the user explicitly says so.
+Work one module at a time; never start the next module automatically.
+
+Environments: Windows `.venv` (Python 3.11, LightGBM/backend); WSL Ubuntu-22.04 `~/adapt-ppo-venv` (Python 3.10,
+PPO + CyberBattleSim); Docker Engine in WSL. Ubuntu root commands: `wsl -d Ubuntu-22.04 -u root -- ...`
+(never type the user's password). Run multi-line WSL commands from a script file (PowerShell mangles quotes).

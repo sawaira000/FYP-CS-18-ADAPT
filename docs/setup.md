@@ -1,21 +1,85 @@
-# Setup
+# Setup (Module M0 — verified 2026-12-10)
 
-> Nothing has been installed yet. Steps below are the **proposed** setup and require approval before execution.
+Follow these steps on a fresh Windows 10/11 PC to reproduce the ADAPT development environment.
+Everything below was run and tested on the reference PC (Windows 11 Enterprise 26200, i5-12400, 16 GB RAM,
+GTX 1050 Ti 4 GB). Commands are PowerShell unless marked **(Ubuntu)**.
 
-## Current machine (verified 2026-12-09)
-Windows 11 Enterprise 26200 · i5-12400 (6C/12T) · 15.7 GB RAM · GTX 1050 Ti 4 GB (driver 560.94, CUDA 12.6 runtime)
-· Python 3.15.2 (no packages) · Node 26.14 / npm 11.21 · Git 2.56 · VS Code 1.149 · no WSL / Docker / Ollama / gh.
-Full details: `docs/environment-report.md`.
+## Overview
+| Part | Where it runs | Python | Environment |
+|---|---|---|---|
+| LightGBM, backend, tooling | Windows | 3.11 | `<repo>\.venv` |
+| PPO + CyberBattleSim | WSL2 Ubuntu 22.04 | 3.10 | `~/adapt-ppo-venv` |
+| Deception VLAN (Docker) | WSL2 Ubuntu 22.04 | — | Docker Engine (no Docker Desktop) |
 
-## Proposed setup (pending approval)
-1. **Python for LightGBM + backend:** install Python 3.11 (or 3.10) next to 3.15; create `.venv` in repo root;
-   install `lightgbm scikit-learn pandas numpy joblib pyyaml pytest`.
-2. **PPO / CyberBattleSim:** install WSL2 + Ubuntu, Python 3.10 venv, CyberBattleSim (editable), then
-   `AI Modules/PPO_Module/requirements.txt`. For **inference only** (backend), SB3 + CPU torch in the Windows venv is enough.
-3. **LLM:** install Ollama for Windows; pull a quantized model sized for 4 GB VRAM (see `ml-documentation.md`).
-4. **Dashboard:** Node already installed; `npm create vite@latest` (React + TS) when phase starts.
-5. **Datasets:** place under git-ignored `data/raw/`; configure paths in YAML, not code.
+## 1. Windows prerequisites
+```powershell
+winget install -e --id Python.Python.3.11
+winget install -e --id Microsoft.VCRedist.2015+.x64     # admin; provides vcomp140.dll needed by LightGBM
+```
+Git and Node.js (dashboard, later) must also be installed.
 
-## Running existing code (once set up)
-- LightGBM: `cd "AI Modules/LightGBM_Module"; python train.py --max_mordor 5` (smoke), `python predict.py --test`.
-- PPO: in WSL, `python -m pytest tests` and `python -m training.train --timesteps 200000` (needs approval).
+## 2. WSL2 + Ubuntu 22.04
+```powershell
+wsl --install --no-distribution          # admin PowerShell, then restart the PC
+wsl --install -d Ubuntu-22.04            # then create your Linux user on first launch
+```
+Virtualization must be enabled in the BIOS (on the reference PC it already was).
+Inside Ubuntu **(Ubuntu)**:
+```bash
+sudo apt update && sudo apt install -y python3-venv python3-pip python3-dev build-essential
+```
+
+## 3. Clone the repo and add the datasets
+```powershell
+git clone https://github.com/sawaira000/FYP-CS-18-ADAPT.git
+```
+Datasets are **not** in git (≈22 GB). Place them under `Datasets/` exactly as described in `docs/datasets.md`.
+Mordor (only the part the code uses, 124 MB, MIT licence):
+```powershell
+git clone --depth 1 --filter=blob:none --sparse https://github.com/OTRF/Security-Datasets.git "Datasets\Lightgbm datasets\Security-Datasets-master"
+git -C "Datasets\Lightgbm datasets\Security-Datasets-master" sparse-checkout set datasets/atomic/windows
+```
+
+## 4. Windows Python environment (LightGBM)
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements\dev.txt     # exact pins; lock-windows.txt = full set
+cd "AI Modules\LightGBM_Module"; ..\..\.venv\Scripts\python.exe -m pytest tests -q
+```
+Expected: **11 passed**.
+
+## 5. PPO environment (Ubuntu)
+```bash
+cd "/mnt/d/<path-to-repo>/AI Modules/PPO_Module"
+bash scripts/setup.sh                    # creates ~/adapt-ppo-venv: CPU torch, CyberBattleSim, pinned packages
+~/adapt-ppo-venv/bin/python -m pytest tests -q
+```
+Expected: **33 passed** (2 harmless gymnasium warnings).
+Overrides: `ADAPT_PPO_VENV`, `ADAPT_PPO_PYTHON`, `CBS_DIR`.
+
+## 6. Docker Engine (Ubuntu)
+Installed from Docker's official apt repository (https://docs.docker.com/engine/install/ubuntu/):
+`docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`, then
+`sudo usermod -aG docker $USER` (re-open the shell). Check: `docker run --rm hello-world`, `docker compose version`.
+systemd is enabled in Ubuntu-22.04 on WSL by default, so Docker starts automatically.
+
+## 7. Later modules
+- **M4 (LLM):** Ollama for Windows + Llama 3 8B Q4 (≈4.7 GB) — installed in M4, with approval.
+- **M9 (Dashboard):** React + TypeScript via Vite — set up in M9.
+
+## Pinned versions
+| File | Content |
+|---|---|
+| `requirements/ml.txt` | LightGBM + data libraries (Windows) |
+| `requirements/dev.txt` | `ml.txt` + pytest |
+| `requirements/lock-windows.txt` | full resolved Windows venv |
+| `requirements/lock-wsl-ppo.txt` | full resolved PPO venv (WSL) |
+
+## Troubleshooting
+| Symptom | Fix |
+|---|---|
+| `lib_lightgbm.dll ... could not find module` | Install the VC++ 2015–2022 Redistributable x64 (step 1) |
+| `WSL2 is unable to start since virtualization is not enabled` | `wsl --install --no-distribution` as admin + restart; check BIOS virtualization |
+| `python` opens the Microsoft Store | Use `py -3.11` or the venv's `python.exe` directly |
+| PPO tests fail on Windows | CyberBattleSim needs Linux/Python 3.10 — run them in WSL |

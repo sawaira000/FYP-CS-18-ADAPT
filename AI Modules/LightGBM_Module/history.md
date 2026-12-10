@@ -13,4 +13,9 @@
 - [ ] Set up env, run `tests/`, reproduce report, improve accuracy (after roadmap approval).
 
 ## Log
+### 2026-12-10 — M0 baseline (Claude)
+Windows `.venv` (Python 3.11.9, lightgbm 4.7.0, scikit-learn 1.9.1, pandas 3.1.2; pins in `requirements/`).
+Tests: **11/11 passed**. Needed VC++ 2015–2022 Redistributable (`vcomp140.dll`). Mordor added; all four dataset
+paths resolve. `train.py`: docstring example path only. Model not retrained (that is M2).
+
 ### 2026-12-09 15:10 — Created this file (Claude). No code changes.

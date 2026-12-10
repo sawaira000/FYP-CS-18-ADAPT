@@ -21,6 +21,85 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-10 — ✅ Module M0 complete (Claude)
+Docker Engine 29.10.1 + Compose v5.8.1 installed in WSL from Docker's apt repo; user `namal` in `docker` group;
+service enabled; `hello-world` runs without sudo. Final regression: **LightGBM 11/11, PPO 33/33**.
+**Modified:** `CLAUDE.md` (current phase), module `history.md` files. Committed and pushed to `main` (M0 commit).
+**Open (optional):** delete `attack_data/.git` LFS cache (≈10.8 GB) — needs user approval; supervisor confirmation of
+SC-3 wording; change the Linux password that was shared in chat. **Next module: M1**, only on user's go-ahead.
+
+### 2026-12-10 — M0 step 5: paths, datasets, KI-12, docs (Claude)
+User: "complete all remaining parts of M0".
+**Datasets:** Mordor `datasets/atomic/windows` sparse-cloned from OTRF/Security-Datasets (MIT) into
+`Datasets/Lightgbm datasets/Security-Datasets-master` — 165 files, 124.5 MB. Loader check: Mordor root found,
+15 sample sessions across 7 labels read; EVTX-ATTACK-SAMPLES, attack_data, EVTX-to-MITRE paths all resolve.
+**KI-12 (misdiagnosed):** `attack_data/.git` has no HEAD/config — only a ≈10.8 GB Git LFS cache — so git fell through
+to the FYP repo. Not deleted (would be a 10.8 GB deletion; ask user). Harmless because `Datasets/` is ignored.
+**Modified:** `AI Modules/PPO_Module/scripts/{setup,train,evaluate}.sh` (configurable `ADAPT_PPO_VENV`,
+`ADAPT_PPO_PYTHON`, `CBS_DIR`, repo-relative defaults; setup.sh now creates the venv, CPU torch, pinned lock),
+`PPO_Module/README.md`, `PPO_Module/docs/training.md`, `PPO_Module/requirements.txt`, `LightGBM_Module/train.py`
+(docstring example only), `docs/setup.md` (rewritten, verified steps), `docs/datasets.md`, `docs/known-issues.md`
+(KI-01/02/05/06/12 resolved, KI-14 added). `setup.sh` re-run in WSL → OK.
+**Docker:** Engine install from Docker's apt repo running in WSL (as root via `wsl -u root`).
+
+### 2026-12-10 — M0 step 4: PPO environment in WSL, PPO baseline green (Claude)
+User installed python3-venv/pip/dev + build-essential via sudo apt. (User shared their Linux password in chat;
+Claude did not use or store it and advised changing it. Future apt installs: `wsl -u root`, no password.)
+**Created:** `~/adapt-ppo-venv` in WSL (Python 3.10.12): torch 2.14.1+cpu, gymnasium 0.29.1, numpy 1.26.4,
+stable-baselines3 2.3.2, CyberBattleSim (editable from `Datasets/CyberBattleSim-main`).
+`requirements/lock-wsl-ppo.txt` (pinned versions).
+**PPO tests (WSL):** 33/33 passed in 3.4 s (2 harmless gymnasium warnings). No training run.
+**M0 remaining:** Docker Engine in WSL (ask), remove hard-coded paths, fix KI-12 remote, Mordor download, setup.md, commit.
+
+### 2026-12-10 — M0 step 3: LightGBM baseline green; Ubuntu inspected (Claude)
+User installed VC++ 2015–2022 Redistributable x64 (14.52) via winget and created Linux user `namal` in Ubuntu-22.04.
+**LightGBM tests:** 11/11 passed in `.venv` (previous `vcomp140.dll` failure fixed).
+**Ubuntu-22.04:** Python 3.10.12, git present; python3-venv, python3-pip, python3-dev, build-essential missing
+(need `sudo apt`, user's password → user runs it). WSL RAM 7.6 GB, 12 CPUs. CyberBattleSim source found at
+`Datasets/CyberBattleSim-main` (gymnasium 0.29.1, numpy 1.26.4, networkx 3.4.2, ...).
+**Next:** create `~/adapt-ppo-venv` (Linux filesystem), install CPU-only torch, CyberBattleSim (editable), PPO
+requirements; run PPO tests.
+
+### 2026-12-10 — M0 step 2: WSL2 enabled, Python venv, pinned requirements (Claude)
+User ran `wsl --install --no-distribution` as admin and restarted. WSL2 now starts (no more VM Platform error).
+**Created:** `.venv/` (Python 3.11.9, git-ignored); `requirements/ml.txt`, `requirements/dev.txt`,
+`requirements/lock-windows.txt` (exact pins from the venv).
+**Installed (venv only):** numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, lightgbm 4.7.0, joblib 1.6.0, PyYAML 6.0.4,
+matplotlib 3.11.2, python-evtx 0.8.1, scipy 1.17.1, pytest 9.2.0 (+ dependencies).
+**Baseline test (LightGBM, `pytest tests`):** 10 passed, 1 failed — `test_predictor_end_to_end`:
+`lib_lightgbm.dll` cannot load because `vcomp140.dll` (MSVC OpenMP runtime, part of the Visual C++ 2015–2022
+Redistributable x64) is missing from System32. Fix needs a system install (admin) → asked user.
+**Installed:** Ubuntu-22.04 in WSL (VERSION 2, default distro) via `wsl --install -d Ubuntu-22.04 --no-launch`.
+Linux user/password not yet created — user does this on first launch.
+**Pending:** VC++ Redistributable (approval + admin); Ubuntu first launch by user; Day 2 (CyberBattleSim venv, Docker).
+
+### 2026-12-10 — M0 started: step 1 environment inventory (Claude, read-only)
+User approved decisions and authorized Module M0 ("do it in steps, ask before big decisions").
+**Found:** Python 3.11.9 already installed (py launcher, on PATH; only pip 24.0 + setuptools) alongside 3.15;
+WSL 3.0.5 installed, no distribution; WSL2 cannot start — "Virtual Machine Platform" component not enabled
+(firmware virtualization is ON: hypervisor/VBS running). No Docker, no Ollama; winget 1.30 present. No venv in repo.
+LightGBM module has no requirements file (imports: numpy, pandas, sklearn, lightgbm, joblib, yaml, matplotlib,
+evtx, pytest). PPO requirements.txt still references /home/Khan paths (KI known).
+**No changes made.** Next: enable Virtual Machine Platform (admin + restart, user runs it); create `.venv` (3.11).
+
+### 2026-12-10 — Scope decisions: public datasets only, four components, lab kept (Claude)
+**User decisions:** no self-made datasets (train + test on public data only); four main components = AI modules,
+seeding scripts, Deception VLAN (lab / deception network), dashboard; keep all 12 modules M0–M11 and the lab;
+final package = one-command install & run.
+**Modified:** `docs/decisions.md` (ADR-015, ADR-016 accepted), `docs/module-plan.md` (component→module mapping,
+M10 no dataset recording), `docs/ml-plan.md`, `docs/testing-strategy.md`, `docs/development-roadmap.md`,
+`docs/missing-requirements.md` (B5.2), `docs/pdf/ADAPT_Roadmap.html` + `docs/ADAPT_Roadmap.pdf` (7 pp.),
+`docs/pdf/ADAPT_Modules_Guide.html` + `docs/ADAPT_Modules_Guide.pdf` (16 pp.).
+**Pending:** supervisor confirmation of SC-3 wording; approval of D-01…D-12; "Start Module M0". Nothing committed.
+
+### 2026-12-10 — Development roadmap PDF (Claude)
+**Created:** `docs/ADAPT_Roadmap.pdf` (7 pages) and source `docs/pdf/ADAPT_Roadmap.html`: current status, 5 phases,
+"Start here" day-by-day plan for M0, M1 plan, phase tables B–E, 16-week Gantt (landscape), milestones MS1–MS5,
+module workflow, approval gates, risks + cut list, decision checklist D-01…D-12. Rendered with headless Edge.
+**Observed (not changed):** parent folder `D:\ADAPT-FYP-CS-18` now contains a separate `.git` (created 2026-12-09 16:03)
+that tracks this repo as a nested repo — not created by Claude; left untouched.
+**Not committed yet.** Development has not started; waiting for decision approval and "Start Module M0".
+
 ### 2026-12-09 16:30 — Repository organized and pushed to GitHub (Claude, user-approved)
 **Context:** The user moved the modules into `AI Modules/` and added `Datasets/` (≈22 GB) before this step.
 **Created:** `README.md`, root `.gitignore`, `docs/datasets.md`.

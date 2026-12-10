@@ -1,21 +1,18 @@
-# ADAPT PPO module requirements.
+# ADAPT PPO module requirements (WSL Ubuntu 22.04, Python 3.10).
 #
-# IMPORTANT: these versions target the Python 3.10 venv that already
-# exists in WSL at /home/Khan/CyberBattleSim/.venv (primary execution
-# environment). CyberBattleSim itself is installed there in editable
-# mode from /home/Khan/CyberBattleSim (identical copy at
-# "D:\Final Year project\Datasets\CyberBattleSim-main\CyberBattleSim-main").
+# Recommended: run scripts/setup.sh — it creates ~/adapt-ppo-venv, installs CPU-only
+# PyTorch, CyberBattleSim (editable, from <repo>/Datasets/CyberBattleSim-main) and the exact
+# pinned versions in <repo>/requirements/lock-wsl-ppo.txt.
 #
-# The Windows .venv (Python 3.15) in this folder is NOT compatible with
-# CyberBattleSim and must not be used for training or testing.
+# CyberBattleSim is NOT compatible with the Windows Python 3.11/3.15 interpreters.
 
-# --- already satisfied inside the WSL venv (do not reinstall) ---
-# cyberbattlesim    (editable, /home/Khan/CyberBattleSim)
+# --- provided by CyberBattleSim / installed by setup.sh ---
+# cyberbattlesim    (editable)
 # gymnasium==0.29.1
 # numpy==1.26.4
-# torch (CPU is sufficient)
+# torch (CPU build: --index-url https://download.pytorch.org/whl/cpu)
 
-# --- module-level tooling (install only if missing) ---
+# --- module-level tooling ---
 stable-baselines3==2.3.2
 PyYAML>=6.0
 pytest>=7.4

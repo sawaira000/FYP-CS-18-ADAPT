@@ -13,8 +13,8 @@ All training runs inside the WSL Ubuntu CyberBattleSim venv:
 
 ```bash
 # From a WSL Ubuntu terminal:
-cd "/mnt/d/Final Year project/AI Modules/PPO_Module"
-source /home/Khan/CyberBattleSim/.venv/bin/activate
+cd "/mnt/d/ADAPT-FYP-CS-18/FYP-CS-18-ADAPT/AI Modules/PPO_Module"
+source ~/adapt-ppo-venv/bin/activate
 ```
 
 ## Smoke run (verify pipeline, 512 timesteps)

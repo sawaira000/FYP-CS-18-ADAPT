@@ -61,12 +61,12 @@ PPO_Module/
 
 ## CyberBattleSim integration
 
-**Primary source:** `/home/Khan/CyberBattleSim` (WSL Ubuntu) — installed in editable mode in its own Python 3.10 venv.  
-**Reference copy:** `D:\Final Year project\Datasets\CyberBattleSim-main\CyberBattleSim-main` (identical, verified by MD5).
+**Source:** `Datasets/CyberBattleSim-main` in this repo (git-ignored, see `docs/datasets.md`), installed in editable
+mode into a Python 3.10 venv in WSL Ubuntu 22.04 (default `~/adapt-ppo-venv`, created by `scripts/setup.sh`).
 
-The module must be run inside the WSL venv:
+The module must be run inside that WSL venv (override with `ADAPT_PPO_PYTHON` / `ADAPT_PPO_VENV`):
 ```
-/home/Khan/CyberBattleSim/.venv/bin/python
+~/adapt-ppo-venv/bin/python
 ```
 
 **What is native CyberBattleSim behaviour:**
@@ -86,8 +86,8 @@ The module must be run inside the WSL venv:
 ## Installation
 
 ```bash
-# In WSL Ubuntu:
-cd "/mnt/d/Final Year project/AI Modules/PPO_Module"
+# In WSL Ubuntu (repo on drive D:):
+cd "/mnt/d/ADAPT-FYP-CS-18/FYP-CS-18-ADAPT/AI Modules/PPO_Module"
 bash scripts/setup.sh
 ```
 
@@ -96,18 +96,18 @@ bash scripts/setup.sh
 ## Run tests
 
 ```bash
-cd "/mnt/d/Final Year project/AI Modules/PPO_Module"
-/home/Khan/CyberBattleSim/.venv/bin/python -m pytest tests -q
+cd "/mnt/d/ADAPT-FYP-CS-18/FYP-CS-18-ADAPT/AI Modules/PPO_Module"
+~/adapt-ppo-venv/bin/python -m pytest tests -q
 ```
 
-**Actual result:** 28 passed, 2 warnings (render_modes, check_env param) in ~30 s.
+**Actual result (2026-12-10, M0):** 33 passed, 2 warnings (render_modes, check_env param) in ~3.4 s.
 
 ---
 
 ## Smoke training (512 timesteps, verifies full pipeline)
 
 ```bash
-/home/Khan/CyberBattleSim/.venv/bin/python -m tests.smoke_train
+~/adapt-ppo-venv/bin/python -m tests.smoke_train
 ```
 
 **Actual result (verified):**  
