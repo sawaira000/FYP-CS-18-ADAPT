@@ -21,6 +21,12 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-10 — Supervisor progress report added (Claude)
+- Created: `docs/progress-report-M0.md` (Markdown export of the Claude Doc "ADAPT progress report: Module M0 and
+  work done", https://claude.ai/artifact/DhcLfAkeXH5NxGLG69Qtgp): AI module training levels, environment and purpose
+  of each part, datasets, 12-module plan, milestones and points to confirm with the supervisor.
+- Committed and pushed to `origin/main` at the user's request.
+
 ### 2026-12-10 — ✅ Module M0 complete (Claude)
 Docker Engine 29.10.1 + Compose v5.8.1 installed in WSL from Docker's apt repo; user `namal` in `docker` group;
 service enabled; `hello-world` runs without sudo. Final regression: **LightGBM 11/11, PPO 33/33**.
