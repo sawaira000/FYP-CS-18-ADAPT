@@ -112,3 +112,13 @@ def test_missing_model_version(cls_data):
     data = dict(cls_data)
     data.pop("model_version")
     assert_invalid(Classification, data, field="model_version")
+
+
+def test_privilege_escalation_phase_and_old_schema(cls_data):
+    """Schema 1.1 (M2): fifth trained phase; records written as 1.0 still load."""
+    probs = {"privilege_escalation": 0.6, "post_exploitation": 0.4}
+    c = Classification(**{**cls_data, "phase": "privilege_escalation", "probabilities": probs, "confidence": 0.6})
+    assert c.phase is AttackPhase.PRIVILEGE_ESCALATION
+    assert c.schema_version == "1.1"
+    old = Classification(**{**cls_data, "schema_version": "1.0"})
+    assert old.schema_version == "1.0"

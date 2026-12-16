@@ -55,12 +55,13 @@ class Outcome(str, Enum):
 
 
 class AttackPhase(str, Enum):
-    """LightGBM phases. The first four are the trained ``adapt4`` scheme;
-    ``benign`` and ``unknown`` are reserved (a fifth class may be added in M2)."""
+    """LightGBM phases. The first five are the trained ``adapt5`` scheme (D-08, M2,
+    schema 1.1: privilege escalation incl. persistence); ``benign`` and ``unknown`` are reserved."""
 
     DISCOVERY = "discovery"
     CREDENTIAL_ACCESS = "credential_access"
     LATERAL_MOVEMENT = "lateral_movement"
+    PRIVILEGE_ESCALATION = "privilege_escalation"
     POST_EXPLOITATION = "post_exploitation"
     BENIGN = "benign"
     UNKNOWN = "unknown"

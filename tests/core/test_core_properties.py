@@ -47,9 +47,15 @@ from adapt_core.mapping import (
 
 N = 300  # cases per property
 SEEDS = [1, 2, 3]
-ADAPT4 = ["discovery", "credential_access", "lateral_movement", "post_exploitation"]
+ADAPT5 = ["discovery", "credential_access", "lateral_movement", "privilege_escalation", "post_exploitation"]
 # Same weights as LightGBM_Module/config/lgbm_config.yaml
-RISK_WEIGHTS = {"discovery": 0.40, "credential_access": 0.85, "lateral_movement": 0.90, "post_exploitation": 0.70}
+RISK_WEIGHTS = {
+    "discovery": 0.40,
+    "credential_access": 0.85,
+    "lateral_movement": 0.90,
+    "privilege_escalation": 0.90,
+    "post_exploitation": 0.80,
+}
 
 
 def _predict_py_risk_level(risk: float) -> str:
@@ -129,8 +135,8 @@ def test_random_bad_field_always_rejected(seed):
 
 def _lgbm_like(rng: random.Random) -> dict:
     """Mimic predict.py exactly: raw probabilities -> risk on unrounded values -> round to 4 decimals."""
-    k = rng.choice([1, 2, 3, 4])
-    names = rng.sample(ADAPT4, k) if k < 4 else ADAPT4[:]
+    k = rng.choice([1, 2, 3, 4, 5])
+    names = rng.sample(ADAPT5, k) if k < 5 else ADAPT5[:]
     raw = [rng.random() ** rng.choice([1, 3, 8]) + 1e-12 for _ in names]
     total = sum(raw)
     probs = {n: r / total for n, r in zip(names, raw, strict=True)}
@@ -194,12 +200,12 @@ def test_wrong_phase_or_level_always_rejected(seed):
 def test_probabilities_not_summing_to_one_rejected(seed):
     rng = random.Random(seed)
     for _ in range(N):
-        k = rng.randint(1, 4)
+        k = rng.randint(1, 5)
         vals = [rng.random() for _ in range(k)]
         total = sum(vals)
         if abs(total - 1.0) <= 0.011:
             continue
-        probs = dict(zip(ADAPT4[:k], vals, strict=True))
+        probs = dict(zip(ADAPT5[:k], vals, strict=True))
         best = max(probs, key=probs.get)
         with pytest.raises(ValidationError, match="sum to 1"):
             Classification(

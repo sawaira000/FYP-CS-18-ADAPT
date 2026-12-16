@@ -1,0 +1,317 @@
+{
+  "run_id": "20261216_180239_adapt5",
+  "trained_at": "2026-12-16T13:02:39.567246+00:00",
+  "protocol": "standard",
+  "experiment": "e4a_weight_sqrt",
+  "overrides": [
+    "training.class_weight=sqrt"
+  ],
+  "label_scheme": "adapt5",
+  "class_names": [
+    "discovery",
+    "credential_access",
+    "lateral_movement",
+    "privilege_escalation",
+    "post_exploitation"
+  ],
+  "data_version": "0abbd4003c07a845",
+  "total_windows": 2782,
+  "total_sessions": 1170,
+  "sessions_per_dataset": {
+    "attack_data": 542,
+    "evtx": 249,
+    "evtx_mitre": 265,
+    "mordor": 114
+  },
+  "sessions_per_class": {
+    "post_exploitation": 483,
+    "privilege_escalation": 306,
+    "credential_access": 164,
+    "lateral_movement": 127,
+    "discovery": 90
+  },
+  "windows_per_class": {
+    "post_exploitation": 1320,
+    "privilege_escalation": 647,
+    "credential_access": 318,
+    "discovery": 290,
+    "lateral_movement": 207
+  },
+  "split": {
+    "development_sessions": 935,
+    "test_sessions": 235,
+    "development_windows": 2225,
+    "test_windows": 557
+  },
+  "num_model_features": 47,
+  "uses_canonical_features": false,
+  "vocabulary_exclude_patterns": [
+    "splunk",
+    "sysmon",
+    "winlogbeat|filebeat|elastic-agent|nxlog|osquery|wazuh|ossec|velociraptor",
+    "atomic"
+  ],
+  "cross_validation": {
+    "window_accuracy": {
+      "mean": 0.5714,
+      "std": 0.0452
+    },
+    "window_balanced_accuracy": {
+      "mean": 0.4883,
+      "std": 0.0435
+    },
+    "window_macro_f1": {
+      "mean": 0.4926,
+      "std": 0.0418
+    },
+    "session_accuracy_vote": {
+      "mean": 0.5672,
+      "std": 0.0248
+    },
+    "session_accuracy_meanprob": {
+      "mean": 0.5672,
+      "std": 0.0229
+    }
+  },
+  "cross_validation_with_decision_weights": null,
+  "decision_weights": null,
+  "development_oof": {
+    "window_accuracy": 0.5843,
+    "window_balanced_accuracy": 0.503,
+    "window_macro_f1": 0.5142,
+    "session_accuracy_vote": 0.5765,
+    "session_accuracy_meanprob": 0.584,
+    "per_class_recall": {
+      "discovery": 0.3793,
+      "credential_access": 0.4016,
+      "lateral_movement": 0.5273,
+      "privilege_escalation": 0.4672,
+      "post_exploitation": 0.7396
+    },
+    "classification_report": "                      precision    recall  f1-score   support\n\n           discovery       0.48      0.38      0.42       232\n   credential_access       0.50      0.40      0.44       254\n    lateral_movement       0.50      0.53      0.51       165\nprivilege_escalation       0.54      0.47      0.50       518\n   post_exploitation       0.64      0.74      0.69      1056\n\n            accuracy                           0.58      2225\n           macro avg       0.53      0.50      0.51      2225\n        weighted avg       0.57      0.58      0.58      2225\n",
+    "confusion_matrix": {
+      "labels": [
+        "discovery",
+        "credential_access",
+        "lateral_movement",
+        "privilege_escalation",
+        "post_exploitation"
+      ],
+      "matrix": [
+        [
+          88,
+          16,
+          9,
+          28,
+          91
+        ],
+        [
+          22,
+          102,
+          14,
+          30,
+          86
+        ],
+        [
+          5,
+          9,
+          87,
+          21,
+          43
+        ],
+        [
+          15,
+          20,
+          25,
+          242,
+          216
+        ],
+        [
+          53,
+          58,
+          39,
+          125,
+          781
+        ]
+      ]
+    },
+    "majority_class_baseline_accuracy": 0.4746
+  },
+  "feature_importance_gain_top25": [
+    {
+      "feature": "kw_exec",
+      "gain": 2368.4
+    },
+    {
+      "feature": "sysmon_net_conn",
+      "gain": 1861.4
+    },
+    {
+      "feature": "sysmon_proc_create",
+      "gain": 1405.9
+    },
+    {
+      "feature": "kw_lateral",
+      "gain": 1337.9
+    },
+    {
+      "feature": "sysmon_file_delete",
+      "gain": 1262.4
+    },
+    {
+      "feature": "tok[proc:svchost.exe]",
+      "gain": 1191.9
+    },
+    {
+      "feature": "kw_cred",
+      "gain": 1113.4
+    },
+    {
+      "feature": "sysmon_proc_access",
+      "gain": 1108.2
+    },
+    {
+      "feature": "n_images",
+      "gain": 1090.1
+    },
+    {
+      "feature": "tok[proc:amazon-ssm-agent.exe]",
+      "gain": 1006.9
+    },
+    {
+      "feature": "sec_proc_create",
+      "gain": 982.9
+    },
+    {
+      "feature": "sysmon_file_create",
+      "gain": 968.8
+    },
+    {
+      "feature": "sysmon_registry",
+      "gain": 952.3
+    },
+    {
+      "feature": "tok[cmd:bin]",
+      "gain": 892.4
+    },
+    {
+      "feature": "sec_share_access",
+      "gain": 892.2
+    },
+    {
+      "feature": "tok[proc:powershell.exe]",
+      "gain": 791.7
+    },
+    {
+      "feature": "tok[proc:csrss.exe]",
+      "gain": 720.9
+    },
+    {
+      "feature": "n_hosts",
+      "gain": 664.0
+    },
+    {
+      "feature": "tok[proc:lsass.exe]",
+      "gain": 620.8
+    },
+    {
+      "feature": "tok[target:svchost.exe]",
+      "gain": 582.8
+    },
+    {
+      "feature": "tok[proc:streamfwd.exe]",
+      "gain": 537.3
+    },
+    {
+      "feature": "sec_sam_enum",
+      "gain": 533.9
+    },
+    {
+      "feature": "tok[dll:cryptsp.dll]",
+      "gain": 523.6
+    },
+    {
+      "feature": "sysmon_pipe",
+      "gain": 523.4
+    },
+    {
+      "feature": "sec_account_change",
+      "gain": 522.4
+    }
+  ],
+  "config": {
+    "project": {
+      "name": "ADAPT",
+      "module": "LightGBM_BehavioralAnalysis",
+      "version": "2.0.0",
+      "seed": 42
+    },
+    "data": {
+      "max_windows_per_session": 12,
+      "max_events_per_session": 250000,
+      "workers": 3,
+      "min_activity": 0
+    },
+    "label_scheme": "adapt5",
+    "labels": {
+      "0": "benign",
+      "1": "discovery",
+      "2": "credential_access",
+      "3": "lateral_movement",
+      "4": "privilege_escalation",
+      "5": "execution_persistence",
+      "6": "defense_evasion"
+    },
+    "risk_weights": {
+      "benign": 0.0,
+      "discovery": 0.4,
+      "credential_access": 0.85,
+      "lateral_movement": 0.9,
+      "privilege_escalation": 0.9,
+      "execution_persistence": 0.7,
+      "defense_evasion": 0.75,
+      "post_exploitation": 0.8
+    },
+    "model": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "max_depth": -1,
+      "min_child_samples": 5,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0,
+      "n_jobs": -1
+    },
+    "training": {
+      "cv_folds": 5,
+      "cv_repeats": 3,
+      "target_accuracy": 0.8,
+      "class_weight": "sqrt",
+      "threshold_tuning": false
+    },
+    "evaluation": {
+      "holdout_fraction": 0.2,
+      "holdout_seed": 2026
+    },
+    "features": {
+      "canonical_counts": false
+    },
+    "vocabulary": {
+      "min_sessions": 4,
+      "max_size": 600,
+      "exclude_patterns": [
+        "splunk",
+        "sysmon",
+        "winlogbeat|filebeat|elastic-agent|nxlog|osquery|wazuh|ossec|velociraptor",
+        "atomic"
+      ]
+    },
+    "ad_attack": {
+      "enabled": true,
+      "class_weight": "sqrt"
+    }
+  },
+  "seconds": 29.2
+}

@@ -1,0 +1,292 @@
+{
+  "run_id": "20261216_175949_adapt4",
+  "trained_at": "2026-12-16T12:59:49.085093+00:00",
+  "protocol": "legacy",
+  "experiment": "e0_legacy_adapt4",
+  "overrides": [
+    "label_scheme=adapt4",
+    "vocabulary.exclude_patterns=[]"
+  ],
+  "label_scheme": "adapt4",
+  "class_names": [
+    "discovery",
+    "credential_access",
+    "lateral_movement",
+    "post_exploitation"
+  ],
+  "data_version": "0abbd4003c07a845",
+  "total_windows": 2782,
+  "total_sessions": 1170,
+  "sessions_per_dataset": {
+    "attack_data": 542,
+    "evtx": 249,
+    "evtx_mitre": 265,
+    "mordor": 114
+  },
+  "sessions_per_class": {
+    "post_exploitation": 789,
+    "credential_access": 164,
+    "lateral_movement": 127,
+    "discovery": 90
+  },
+  "windows_per_class": {
+    "post_exploitation": 1967,
+    "credential_access": 318,
+    "discovery": 290,
+    "lateral_movement": 207
+  },
+  "split": {
+    "development_sessions": 1170,
+    "test_sessions": 0,
+    "development_windows": 2782,
+    "test_windows": 0
+  },
+  "num_model_features": 47,
+  "uses_canonical_features": false,
+  "vocabulary_exclude_patterns": [],
+  "cross_validation": {
+    "window_accuracy": {
+      "mean": 0.7612,
+      "std": 0.0219
+    },
+    "window_balanced_accuracy": {
+      "mean": 0.4882,
+      "std": 0.0443
+    },
+    "window_macro_f1": {
+      "mean": 0.5312,
+      "std": 0.0496
+    },
+    "session_accuracy_vote": {
+      "mean": 0.7314,
+      "std": 0.0188
+    },
+    "session_accuracy_meanprob": {
+      "mean": 0.7297,
+      "std": 0.0197
+    }
+  },
+  "cross_validation_with_decision_weights": null,
+  "decision_weights": null,
+  "development_oof": {
+    "window_accuracy": 0.7664,
+    "window_balanced_accuracy": 0.4925,
+    "window_macro_f1": 0.5433,
+    "session_accuracy_vote": 0.7316,
+    "session_accuracy_meanprob": 0.7316,
+    "per_class_recall": {
+      "discovery": 0.3172,
+      "credential_access": 0.3836,
+      "lateral_movement": 0.3285,
+      "post_exploitation": 0.9405
+    },
+    "classification_report": "                   precision    recall  f1-score   support\n\n        discovery       0.70      0.32      0.44       290\ncredential_access       0.62      0.38      0.47       318\n lateral_movement       0.52      0.33      0.40       207\npost_exploitation       0.80      0.94      0.86      1967\n\n         accuracy                           0.77      2782\n        macro avg       0.66      0.49      0.54      2782\n     weighted avg       0.75      0.77      0.74      2782\n",
+    "confusion_matrix": {
+      "labels": [
+        "discovery",
+        "credential_access",
+        "lateral_movement",
+        "post_exploitation"
+      ],
+      "matrix": [
+        [
+          92,
+          18,
+          11,
+          169
+        ],
+        [
+          11,
+          122,
+          12,
+          173
+        ],
+        [
+          5,
+          6,
+          68,
+          128
+        ],
+        [
+          24,
+          52,
+          41,
+          1850
+        ]
+      ]
+    },
+    "majority_class_baseline_accuracy": 0.707
+  },
+  "feature_importance_gain_top25": [
+    {
+      "feature": "tok[proc:splunk-winevtlog.exe]",
+      "gain": 2283.3
+    },
+    {
+      "feature": "sysmon_proc_create",
+      "gain": 1707.4
+    },
+    {
+      "feature": "kw_exec",
+      "gain": 1214.9
+    },
+    {
+      "feature": "kw_cred",
+      "gain": 1127.1
+    },
+    {
+      "feature": "n_images",
+      "gain": 984.7
+    },
+    {
+      "feature": "kw_lateral",
+      "gain": 946.0
+    },
+    {
+      "feature": "tok[target:sysmon64.exe]",
+      "gain": 875.1
+    },
+    {
+      "feature": "sec_share_access",
+      "gain": 691.0
+    },
+    {
+      "feature": "logon_type_network",
+      "gain": 681.2
+    },
+    {
+      "feature": "sec_proc_create",
+      "gain": 658.1
+    },
+    {
+      "feature": "sysmon_registry",
+      "gain": 623.4
+    },
+    {
+      "feature": "tok[proc:svchost.exe]",
+      "gain": 597.7
+    },
+    {
+      "feature": "sysmon_file_delete",
+      "gain": 587.9
+    },
+    {
+      "feature": "sysmon_proc_access",
+      "gain": 579.3
+    },
+    {
+      "feature": "tok[proc:csrss.exe]",
+      "gain": 541.7
+    },
+    {
+      "feature": "tok[proc:splunk-powershell.exe]",
+      "gain": 500.0
+    },
+    {
+      "feature": "sysmon_net_conn",
+      "gain": 476.6
+    },
+    {
+      "feature": "sec_wfp_connection",
+      "gain": 465.9
+    },
+    {
+      "feature": "tok[proc:cmd.exe]",
+      "gain": 463.2
+    },
+    {
+      "feature": "sec_sam_enum",
+      "gain": 458.8
+    },
+    {
+      "feature": "tok[proc:amazon-ssm-agent.exe]",
+      "gain": 445.2
+    },
+    {
+      "feature": "n_hosts",
+      "gain": 445.1
+    },
+    {
+      "feature": "sysmon_file_create",
+      "gain": 425.8
+    },
+    {
+      "feature": "tok[cmd:monitornohandle]",
+      "gain": 423.7
+    },
+    {
+      "feature": "tok[proc:lsass.exe]",
+      "gain": 420.6
+    }
+  ],
+  "config": {
+    "project": {
+      "name": "ADAPT",
+      "module": "LightGBM_BehavioralAnalysis",
+      "version": "2.0.0",
+      "seed": 42
+    },
+    "data": {
+      "max_windows_per_session": 12,
+      "max_events_per_session": 250000,
+      "workers": 3,
+      "min_activity": 0
+    },
+    "label_scheme": "adapt4",
+    "labels": {
+      "0": "benign",
+      "1": "discovery",
+      "2": "credential_access",
+      "3": "lateral_movement",
+      "4": "privilege_escalation",
+      "5": "execution_persistence",
+      "6": "defense_evasion"
+    },
+    "risk_weights": {
+      "benign": 0.0,
+      "discovery": 0.4,
+      "credential_access": 0.85,
+      "lateral_movement": 0.9,
+      "privilege_escalation": 0.9,
+      "execution_persistence": 0.7,
+      "defense_evasion": 0.75,
+      "post_exploitation": 0.8
+    },
+    "model": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "max_depth": -1,
+      "min_child_samples": 5,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0,
+      "n_jobs": -1
+    },
+    "training": {
+      "cv_folds": 5,
+      "cv_repeats": 3,
+      "target_accuracy": 0.8,
+      "class_weight": "none",
+      "threshold_tuning": false
+    },
+    "evaluation": {
+      "holdout_fraction": 0.2,
+      "holdout_seed": 2026
+    },
+    "features": {
+      "canonical_counts": false
+    },
+    "vocabulary": {
+      "min_sessions": 4,
+      "max_size": 600,
+      "exclude_patterns": []
+    },
+    "ad_attack": {
+      "enabled": true,
+      "class_weight": "sqrt"
+    }
+  },
+  "seconds": 301.7
+}

@@ -1,0 +1,61 @@
+project:
+  name: ADAPT
+  module: LightGBM_BehavioralAnalysis
+  version: 2.0.0
+  seed: 42
+data:
+  max_windows_per_session: 12
+  max_events_per_session: 250000
+  workers: 3
+  min_activity: 0
+label_scheme: adapt5
+labels:
+  0: benign
+  1: discovery
+  2: credential_access
+  3: lateral_movement
+  4: privilege_escalation
+  5: execution_persistence
+  6: defense_evasion
+risk_weights:
+  benign: 0.0
+  discovery: 0.4
+  credential_access: 0.85
+  lateral_movement: 0.9
+  privilege_escalation: 0.9
+  execution_persistence: 0.7
+  defense_evasion: 0.75
+  post_exploitation: 0.8
+model:
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 15
+  max_depth: -1
+  min_child_samples: 5
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 1.0
+  n_jobs: -1
+training:
+  cv_folds: 5
+  cv_repeats: 3
+  target_accuracy: 0.8
+  class_weight: none
+  threshold_tuning: false
+evaluation:
+  holdout_fraction: 0.2
+  holdout_seed: 2026
+features:
+  canonical_counts: false
+vocabulary:
+  min_sessions: 4
+  max_size: 600
+  exclude_patterns:
+  - splunk
+  - sysmon
+  - winlogbeat|filebeat|elastic-agent|nxlog|osquery|wazuh|ossec|velociraptor
+  - atomic
+ad_attack:
+  enabled: true
+  class_weight: sqrt

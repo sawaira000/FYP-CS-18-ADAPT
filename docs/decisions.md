@@ -58,3 +58,19 @@ Format: `ADR-NNN — Title` · Date · Status (Proposed / Accepted / Superseded)
   keeps the original event type. Phase list = adapt4 + reserved `benign`/`unknown`; risk thresholds 0.3 / 0.6.
 - **Consequences:** modules depend on `adapt_core`, never on each other's internals. A format change bumps
   `schema_version`. Tests cross-check the action list and observation order against the PPO module.
+
+## ADR-019 — LightGBM: five classes (adapt5) and an honest evaluation protocol (Module M2, D-08)
+- **Date:** 2026-12-16 · **Status:** Accepted (user chose 5 classes and approved the M2 plan)
+- **Decision:** the classifier predicts `discovery`, `credential_access`, `lateral_movement`,
+  `privilege_escalation` (privilege escalation + persistence) and `post_exploitation` (execution / C2,
+  defense evasion, collection / impact). Persistence got its own source label (8) so the old schemes
+  (`adapt4`, `attack6`) are unchanged. `adapt_core.AttackPhase` gained `privilege_escalation`;
+  `schema_version` is now `1.1` (1.0 records still validate).
+- **Protocol:** a fixed, stratified, session-grouped 20 % hold-out test (seed 2026) is used once per final run;
+  all tuning uses repeated grouped CV on the other 80 %. Log-collector / harness names (splunk, sysmon,
+  winlogbeat, atomic ...) are excluded from the process vocabulary because they identify the dataset, not the
+  attacker. Every run writes a new `models/runs/<run_id>/` with config snapshot, hold-out list and SHA-256
+  manifest; the predictor verifies the hash before unpickling. Promoting a run (`models/ACTIVE_RUN`) needs user approval.
+- **Consequences:** numbers are not directly comparable with the 2026-12-08 report (different classes and
+  protocol); E0 reproduces the old setup for the comparison. The PPO observation uses only the discovery /
+  credential / lateral probabilities, so it is unaffected.

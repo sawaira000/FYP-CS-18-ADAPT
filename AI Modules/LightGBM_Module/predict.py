@@ -48,6 +48,32 @@ from ad_attacks import describe as describe_ad_attack  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 MODELS_DIR = MODULE_ROOT / "models"
+# Name of the promoted run (models/runs/<run_id>/). Written only after user approval;
+# without it the legacy models/lgbm_adapt.pkl is used.
+ACTIVE_RUN_FILE = MODELS_DIR / "ACTIVE_RUN"
+
+
+def default_model_path() -> Path:
+    if ACTIVE_RUN_FILE.exists():
+        run_id = ACTIVE_RUN_FILE.read_text(encoding="utf-8").strip()
+        return MODELS_DIR / "runs" / run_id / "lgbm_adapt.pkl"
+    return MODELS_DIR / "lgbm_adapt.pkl"
+
+
+def load_bundle(model_path: Path) -> dict:
+    """Unpickle only after the SHA-256 matches the run's MANIFEST.sha256.json.
+    Legacy files without a manifest load with a warning; files under models/runs/ must have one."""
+    from adapt_core.integrity import MANIFEST_NAME, IntegrityError, verify_file
+
+    model_path = model_path.resolve()
+    has_manifest = any((p / MANIFEST_NAME).is_file() for p in model_path.parents)
+    if has_manifest:
+        verify_file(model_path)  # raises IntegrityError on mismatch / missing entry
+    elif "runs" in model_path.parts:
+        raise IntegrityError(f"{model_path}: run folder has no {MANIFEST_NAME}; refusing to unpickle")
+    else:
+        LOGGER.warning("%s has no integrity manifest (legacy model); loading unverified", model_path)
+    return joblib.load(model_path)
 
 # Indicators surfaced to the dashboard (non-zero ones only).
 DASHBOARD_INDICATORS = [
@@ -67,10 +93,10 @@ class ADAPTPredictor:
     """LightGBM inference wrapper. Create ONE instance at start-up."""
 
     def __init__(self, model_path: Optional[Path] = None):
-        model_path = Path(model_path or MODELS_DIR / "lgbm_adapt.pkl")
+        model_path = Path(model_path or default_model_path())
         if not model_path.exists():
             raise FileNotFoundError(f"Model not found: {model_path}. Run  python train.py  first.")
-        bundle = joblib.load(model_path)
+        bundle = load_bundle(model_path)
         if not isinstance(bundle, dict) or "model" not in bundle:
             raise ValueError(f"{model_path} is an old (v1) model file. Re-run  python train.py.")
         self._clf = bundle["model"]
@@ -82,6 +108,9 @@ class ADAPTPredictor:
         self.window_seconds: int = bundle["window_seconds"]
         self.label_scheme: str = bundle.get("label_scheme", "?")
         self.version: str = bundle.get("version", "?")
+        self.run_id: str = bundle.get("run_id", "legacy")
+        dw = bundle.get("decision_weights")
+        self.decision_weights = None if dw is None else np.asarray(dw, dtype=float)
         ad = bundle.get("ad_attack")
         self._ad_clf = ad["model"] if ad else None
         self.ad_attack_names: List[str] = ad["names"] if ad else []
@@ -100,8 +129,11 @@ class ADAPTPredictor:
     def classify(self, behaviour: Dict[str, object]) -> dict:
         """Classify a behaviour vector (output of session_features)."""
         proba = self._clf.predict_proba(self._vector(behaviour))[0]
+        if self.decision_weights is not None:  # per-class weights tuned in training (M2 E4)
+            proba = proba * self.decision_weights
+            proba = proba / proba.sum()
         names = [self.label_names[int(c)] for c in self._encoder.classes_]
-        probs = {n: float(p) for n, p in zip(names, proba)}
+        probs = {n: float(p) for n, p in zip(names, proba, strict=True)}
         best = int(np.argmax(proba))
         phase_id = int(self._encoder.classes_[best])
         risk = float(sum(p * float(self.risk_weights.get(n, 0.5)) for n, p in probs.items()))
@@ -158,6 +190,25 @@ class ADAPTPredictor:
                                if float(behaviour.get(k, 0)) > 0}
         result["ppo_observation"] = [round(float(v), 4) for v in obs]
         return result
+
+    def predict_canonical(self, events: Union[List[dict], pd.DataFrame], *, session_id=None, **state):
+        """Same as predict_events, returned as a validated adapt_core Classification
+        (the M1 data contract). Returns (classification, raw_result)."""
+        import uuid
+
+        from adapt_core.classification import Classification
+
+        df = pd.DataFrame(events) if isinstance(events, list) else events
+        result = self.predict_events(df, **state)
+        ts = pd.to_datetime(df.get("@timestamp", pd.Series(dtype=object)), errors="coerce", utc=True)
+        now = pd.Timestamp.now(tz="UTC")
+        start = ts.min() if ts.notna().any() else now
+        end = ts.max() if ts.notna().any() else now
+        cls = Classification.from_lightgbm(
+            result, session_id=session_id or uuid.uuid4(),
+            window_start=start.to_pydatetime(), window_end=end.to_pydatetime(),
+            model_version=f"{self.version}/{self.run_id}")
+        return cls, result
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # ADAPT data contracts (Module M1)
 
-**Status:** v1.0, approved by the user and implemented on 2026-12-16.
+**Status:** v1.0, approved by the user and implemented on 2026-12-16. v1.1 (2026-12-16, M2): fifth phase `privilege_escalation`.
 **Package:** `adapt_core/` at the repo root (Pydantic 2.14, Python ≥ 3.10). Tests: `tests/core/` (Windows 235 passed /
 2 skipped, WSL 234 passed / 3 skipped: each environment skips the checks that need the other one's libraries).
 Coverage 100 % of lines and branches; ruff lint + format clean.
@@ -92,7 +92,7 @@ Checks: `event_type = honeytoken_use` requires `is_honeytoken = true`.
 | `classification_id` | UUID | |
 | `session_id` | UUID | |
 | `window_start`, `window_end` | datetime (UTC) | `window_end > window_start` (default 60 s windows, as trained) |
-| `phase` | enum `AttackPhase` | Current model (adapt4): `discovery`, `credential_access`, `lateral_movement`, `post_exploitation`; plus reserved `benign`, `unknown` |
+| `phase` | enum `AttackPhase` | Since schema 1.1 (M2, adapt5): `discovery`, `credential_access`, `lateral_movement`, `privilege_escalation`, `post_exploitation`; plus reserved `benign`, `unknown` |
 | `probabilities` | dict[phase → float] | Each 0–1, sum = 1 (±0.01) |
 | `confidence` | float 0–1 | Must equal the probability of `phase`, and `phase` must have the highest probability |
 | `risk_score` | float 0–1 | Same formula as today: Σ P(phase) × risk weight |
@@ -242,7 +242,8 @@ Commands (repo root): `python -m pytest tests/core --cov` · `ruff check adapt_c
 
 ## 7. Choices taken (approved 2026-12-16)
 1. **Phase list:** today's 4 phases plus reserved `benign`/`unknown`. A fifth class (D-08) would be added in M2
-   by a small schema change (`schema_version 1.1`).
+   by a small schema change (`schema_version 1.1`). **Done 2026-12-16 (M2, ADR-019):** `privilege_escalation`
+   added; `schema_version` is `1.1`, and records stored as `1.0` still validate.
 2. **Risk levels:** today's 3 levels and thresholds (0.3 / 0.6), with a 0.001 tolerance at the thresholds because
    `predict.py` rounds scores to 4 decimals. Alerts use their own 5-level severity.
 3. **Installation:** editable install of `adapt_core` into both environments (`pip install -e .` from the repo

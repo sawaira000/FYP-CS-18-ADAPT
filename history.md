@@ -21,6 +21,25 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-16 18:15 — M2 LightGBM: 5 classes, honest evaluation, versioned runs (Claude)
+User approved the M2 plan, 5 classes, all runs (rebuild + E1–E6), python-evtx fallback.
+- **Created:** `docs/m2-plan.md`, `docs/model-card-lightgbm.md`, `AI Modules/LightGBM_Module/tests/test_predictor_m2.py`,
+  `AI Modules/LightGBM_Module/models/runs/20261216_180813_adapt5/` (new run), `models/experiments/*.json` (13 reports).
+- **Modified:** LightGBM `unified_data_loader.py` (persistence label 8, `adapt5`, python-evtx fallback),
+  `feature_engineering.py` (canonical counts), `train.py` (rewritten: hold-out split, versioned runs, manifest,
+  token blocklist, experiment mode, `--set`, legacy protocol), `predict.py` (SHA-256 check before unpickling,
+  decision weights, `predict_canonical`, `ACTIVE_RUN`), `config/lgbm_config.yaml`; `adapt_core/_base.py`
+  (schema 1.1), `adapt_core/enums.py` (`privilege_escalation`); `tests/core/test_core_properties.py`
+  (5 phases, risk weight 0.80 fixed), `tests/core/test_core_classification.py`; `docs/decisions.md` (ADR-019),
+  `docs/data-contracts.md` (v1.1), `docs/ml-documentation.md`, `docs/known-issues.md`.
+- **Deleted:** nothing. Old `models/lgbm_adapt.pkl` untouched and still the default.
+- **Results:** E0 reproduced the old 0.761 / 0.531 (majority 0.707). Final adapt5 model: held-out acc **0.553**,
+  macro-F1 **0.438** (majority 0.474). Targets **not met**; no experiment (E2–E6) improved on E1.
+- **Tests:** Windows core 236 passed / 2 skipped, coverage 100 %, ruff clean; WSL core 235 / 3 skipped;
+  LightGBM 16 passed (incl. tamper and latency < 50 ms).
+- **Pending:** user decision on promoting the run (`models/ACTIVE_RUN`) and on commit/push; better labels or a
+  benign class (lab logs, M6/M7) are the realistic route to higher accuracy.
+
 ### 2026-12-16 — M1 test gaps closed: lint, coverage, property tests, real windows (Claude)
 User asked to make M1 completely done. Installed (approved) dev tools in Windows `.venv`: pytest-cov 7.1.0
 (+coverage 7.18.0), ruff 0.17.7.

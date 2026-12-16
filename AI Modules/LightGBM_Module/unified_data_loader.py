@@ -54,6 +54,7 @@ LABEL_NAMES: Dict[int, str] = {
     5: "execution_persistence",
     6: "defense_evasion",
     7: "collection_impact",   # collection, exfiltration, impact
+    8: "persistence",         # split from 5 in M2 (2026-12-16) for the adapt5 scheme
 }
 
 # Class schemes the model can be trained with (config: label_scheme).
@@ -62,15 +63,22 @@ LABEL_NAMES: Dict[int, str] = {
 #             credential attacks, lateral movement) + everything that happens
 #             after a foothold. Matches the PPO observation, which only has
 #             discovery / credential_access / lateral_movement features.
+#   adapt5  : adapt4 with privilege escalation + persistence split out of
+#             post_exploitation (decision D-08, M2). post_exploitation then
+#             holds execution / C2, defense evasion and collection / impact.
 LABEL_SCHEMES: Dict[str, Dict[int, str]] = {
-    "attack6": {k: v for k, v in LABEL_NAMES.items() if k != 7},
+    "attack6": {k: v for k, v in LABEL_NAMES.items() if k not in (7, 8)},
     "adapt4": {0: "benign", 1: "discovery", 2: "credential_access",
                3: "lateral_movement", 4: "post_exploitation"},
+    "adapt5": {0: "benign", 1: "discovery", 2: "credential_access",
+               3: "lateral_movement", 4: "privilege_escalation", 5: "post_exploitation"},
 }
 # Source label -> scheme label (None = sample not used by that scheme).
+# Source 8 (persistence) behaves as before in attack6 / adapt4 (merged into 5 / 4).
 SCHEME_MAPPING: Dict[str, Dict[int, Optional[int]]] = {
-    "attack6": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: None},
-    "adapt4": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 4, 7: 4},
+    "attack6": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: None, 8: 5},
+    "adapt4": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4},
+    "adapt5": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 8: 4, 5: 5, 6: 5, 7: 5},
 }
 
 MORDOR_FOLDER_LABEL: Dict[str, int] = {
@@ -79,7 +87,7 @@ MORDOR_FOLDER_LABEL: Dict[str, int] = {
     "lateral_movement":     3,
     "privilege_escalation": 4,
     "execution":            5,
-    "persistence":          5,
+    "persistence":          8,
     "defense_evasion":      6,
     "collection":           7,
     # "other" (3 zips) is mixed: skipped
@@ -91,7 +99,7 @@ EVTX_TACTIC_LABEL: Dict[str, int] = {
     "Lateral Movement":     3,
     "Privilege Escalation": 4,
     "Execution":            5,
-    "Persistence":          5,
+    "Persistence":          8,
     "Command and Control":  5,
     "Defense Evasion":      6,
 }
@@ -117,12 +125,14 @@ TECHNIQUE_LABEL: Dict[str, int] = {
     **{t: 3 for t in ("T1021", "T1210", "T1550", "T1563", "T1570", "T1534")},
     # 4 privilege escalation
     **{t: 4 for t in ("T1068", "T1134", "T1484", "T1548", "T1078")},
-    # 5 execution / persistence / command-and-control
+    # 5 execution / command-and-control
     **{t: 5 for t in ("T1047", "T1053", "T1059", "T1129", "T1203", "T1204",
-                      "T1569", "T1037", "T1098", "T1133", "T1136", "T1137",
+                      "T1569", "T1001", "T1071", "T1090", "T1105",
+                      "T1219", "T1572")},
+    # 8 persistence (split from 5 in M2; T1053 scheduled task stays execution)
+    **{t: 8 for t in ("T1037", "T1098", "T1133", "T1136", "T1137",
                       "T1176", "T1197", "T1505", "T1543", "T1546", "T1547",
-                      "T1542", "T1574", "T1001", "T1071", "T1090", "T1105",
-                      "T1219", "T1572", "T1128")},
+                      "T1542", "T1574", "T1128")},
     # 6 defense evasion
     **{t: 6 for t in ("T1006", "T1014", "T1027", "T1036", "T1055", "T1070",
                       "T1112", "T1127", "T1140", "T1202", "T1207", "T1216",
@@ -353,14 +363,31 @@ def iter_attack_data_sessions(root: Path) -> Iterator[Session]:
 _MITRE_TACTIC_LABEL = {**EVTX_TACTIC_LABEL, "Collection": 7, "Impact": 7}
 
 
-def read_evtx_file(path: Path, max_events: int = 250_000) -> pd.DataFrame:
-    """Parse a raw .evtx file (pyevtx-rs, `pip install evtx`)."""
-    from evtx import PyEvtxParser
+def _evtx_xml_records(path: Path) -> Iterator[str]:
+    """XML text of every record. Uses pyevtx-rs (`evtx`) when installed,
+    otherwise python-evtx (`Evtx`, pinned in requirements/ml.txt)."""
+    try:
+        from evtx import PyEvtxParser
+    except ImportError:
+        from Evtx.Evtx import Evtx
 
+        with Evtx(str(path)) as log:
+            for record in log.records():
+                try:
+                    yield record.xml()
+                except Exception:  # one damaged record must not drop the file
+                    continue
+        return
+    for rec in PyEvtxParser(str(path)).records():
+        yield rec["data"]
+
+
+def read_evtx_file(path: Path, max_events: int = 250_000) -> pd.DataFrame:
+    """Parse a raw .evtx file into the RAW_FIELDS columns."""
     keep = set(RAW_FIELDS)
     rows = []
-    for rec in PyEvtxParser(str(path)).records():
-        row = parse_xml_event(rec["data"], keep)
+    for text in _evtx_xml_records(path):
+        row = parse_xml_event(text, keep)
         if row is not None:
             rows.append(row)
             if len(rows) >= max_events:

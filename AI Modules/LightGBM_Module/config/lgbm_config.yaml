@@ -19,12 +19,15 @@ data:
   max_windows_per_session: 12     # most active 60 s windows kept per recording
   max_events_per_session: 250000  # attack_data: caps a few huge background captures
   workers: 3                      # parallel parsers (RAM ~8 GB -> keep <= 3)
+  min_activity: 0                 # E3: drop windows with activity score below this (0 = off)
 
 # Which class scheme to train (see unified_data_loader.LABEL_SCHEMES):
 #   adapt4  : benign* / discovery / credential_access / lateral_movement /
 #             post_exploitation   (* only with --benign_dir)
+#   adapt5  : discovery / credential_access / lateral_movement /
+#             privilege_escalation (incl. persistence) / post_exploitation
 #   attack6 : the six ATT&CK phases listed below
-label_scheme: adapt4
+label_scheme: adapt5   # D-08 decided 2026-12-16 (M2): 5 classes
 
 # Source labels (attack6). adapt4 merges 4, 5 and 6 into post_exploitation.
 labels:
@@ -67,12 +70,29 @@ training:
   # none | sqrt | balanced. Grouped-CV comparison (2x5 folds):
   #   none 0.759 acc / 0.524 macro-F1, sqrt 0.740 / 0.535, balanced 0.693 / 0.521
   class_weight: none
+  threshold_tuning: false # E4: per-class decision weights tuned on out-of-fold predictions
+
+# M2 evaluation protocol: fixed session-grouped hold-out test, never used for tuning
+evaluation:
+  holdout_fraction: 0.2
+  holdout_seed: 2026
+
+# Optional extra inputs
+features:
+  canonical_counts: false # E2: counts per adapt_core canonical event type
 
 # "Bag of binaries": process / parent / target / loaded-DLL names that
 # appear in at least `min_sessions` different training sessions.
 vocabulary:
   min_sessions: 4
   max_size: 600
+  # Log-collection agents / test-harness names identify the DATASET, not the
+  # attacker (M2 finding: splunk-winevtlog.exe was the top feature). Never used.
+  exclude_patterns:
+    - 'splunk'
+    - 'sysmon'
+    - 'winlogbeat|filebeat|elastic-agent|nxlog|osquery|wazuh|ossec|velociraptor'
+    - 'atomic'
 
 # Second output: which Active Directory attack (ad_attacks.py).
 # Labels come from each public sample's MITRE technique id / name.

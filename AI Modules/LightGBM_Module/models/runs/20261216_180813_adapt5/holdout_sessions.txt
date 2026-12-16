@@ -1,0 +1,235 @@
+attack_data/T1003.001/atomic_red_team/atomic_red_team
+attack_data/T1003.002/serioussam/serioussam
+attack_data/T1003.005/snapattack/snapattack
+attack_data/T1005/cache_smuggling/cache_smuggling
+attack_data/T1011/snapattack/snapattack
+attack_data/T1012/backup_product_key_registry/backup_product_key_registry
+attack_data/T1016.001/snapattack/snapattack
+attack_data/T1018/windows_get_adcomputer_unconstrained_delegation_discovery/data
+attack_data/T1020/snapattack/snapattack
+attack_data/T1021.002/impacket_wmiexec/impacket_wmiexec
+attack_data/T1021.003/impacket/impacket
+attack_data/T1021.006/compmgtm_access/compmgtm_access
+attack_data/T1027.010/snapattack/snapattack
+attack_data/T1027/FuckThatPacker/FuckThatPacker
+attack_data/T1033/qakbot_discovery_cmdline/qakbot_discovery_cmdline
+attack_data/T1036.003/renamed_lolbas_binary/renamed_lolbas_binary
+attack_data/T1036/netsupport_modules/netsupport_modules
+attack_data/T1046/advanced_ip_port_scanner/advanced_ip_port_scanner
+attack_data/T1048.003/nslookup_exfil/nslookup_exfil
+attack_data/T1053.005/lateral_movement/lateral_movement
+attack_data/T1053.005/svchost_lolbas_execution_process_spawn/data
+attack_data/T1053.005/taskschedule/taskschedule
+attack_data/T1053.005/winevent_scheduled_task_created_to_spawn_shell/data
+attack_data/T1053.005/winevent_scheduled_task_with_suspect_name/winevent_scheduled_task_with_suspect_name
+attack_data/T1053/snapattack/snapattack
+attack_data/T1055/snapattack/snapattack
+attack_data/T1059.001/exchange/exchange
+attack_data/T1059.001/import_applocker_policy/import_applocker_policy
+attack_data/T1059.001/msix_powershell/msix_powershell
+attack_data/T1059.001/powershell_execution_policy/powershell_execution_policy
+attack_data/T1059.001/powershell_github/powershell_github
+attack_data/T1059.001/sharphound/sharphound
+attack_data/T1059.001/soaphound/soaphound
+attack_data/T1059.001/vip_injection_pwh/vip_injection_pwh
+attack_data/T1059.003/ryuk/ryuk
+attack_data/T1059.005/discord_dnsquery/discord_dnsquery
+attack_data/T1068/windows_suspicious_child_of_consent_exe/snapattack
+attack_data/T1069.002/domain_group_discovery_with_adsisearcher/data
+attack_data/T1070.001/suspicious_event_log_service_behavior/data
+attack_data/T1070.001/suspicious_kerberos_service_ticket_request/data
+attack_data/T1074/snapattack/snapattack
+attack_data/T1078.002/resetnightmare/resetnightmare
+attack_data/T1087.001/AD_discovery/AD_discovery
+attack_data/T1090.003/windows_tor_client_execution/windows_tor_client_execution
+attack_data/T1098/windows_multiple_accounts_disabled/windows_multiple_accounts_disabled
+attack_data/T1110.003/purplesharp_disabled_users_kerberos_xml/data
+attack_data/T1110.003/purplesharp_multiple_users_from_process_xml/purplesharp_multiple_users_from_process_xml
+attack_data/T1110.003/purplesharp_valid_users_kerberos_xml/purplesharp_valid_users_kerberos_xml
+attack_data/T1112/reg_profiles_private2/reg_profiles_private2
+attack_data/T1114.001/windows_email_files_outside_email_dir/sysmon
+attack_data/T1128/snapattack/snapattack
+attack_data/T1136.002/snapattack/snapattack
+attack_data/T1140/atomic_red_team/atomic_red_team
+attack_data/T1185/browser_unusual_flag/browser_unusual_flag
+attack_data/T1201/pwd_policy_discovery/pwd_policy_discovery
+attack_data/T1202/atomic_red_team/atomic_red_team
+attack_data/T1204.002/single_letter_exe/single_letter_exe
+attack_data/T1204/failed_login_service_account_ad/failed_login_service_account_ad
+attack_data/T1207/short_lived_server_object/short_lived_server_object
+attack_data/T1207/snapattack/snapattack
+attack_data/T1210/snapattack/snapattack
+attack_data/T1218.005/atomic_red_team/atomic_red_team
+attack_data/T1218.007/snapattack/snapattack
+attack_data/T1218.010/atomic_red_team/atomic_red_team
+attack_data/T1218.010/snapattack/snapattack
+attack_data/T1218.011/atomic_red_team/atomic_red_team
+attack_data/T1218.011/rundll32_dll_in_temp/rundll32_dll_in_temp
+attack_data/T1218.011/snapattack/snapattack
+attack_data/T1218/msix_ai_stubs/msix_ai_stubs
+attack_data/T1219/atomic_red_team/atomic_red_team
+attack_data/T1222.001/dacl_abuse/dacl_abuse
+attack_data/T1222/snapattack/snapattack
+attack_data/T1482/atomic_red_team/atomic_red_team
+attack_data/T1484.001/group_policy_disabled/group_policy_disabled
+attack_data/T1484.001/snapattack/snapattack
+attack_data/T1485/excessive_file_deletions/excessive_file_deletions
+attack_data/T1497.003/ping_sleep/ping_sleep
+attack_data/T1497/snapattack/snapattack
+attack_data/T1528/vidar_azure_file_access/vidar_azure_file_access
+attack_data/T1542.001/snapattack/snapattack
+attack_data/T1543.003/atomic_red_team/atomic_red_team
+attack_data/T1543.003/lateral_movement_lolbas/lateral_movement_lolbas
+attack_data/T1543.003/windows_krbrelayup_service_creation/data
+attack_data/T1546.015/bitlocker_com_hijacking/bitlocker_com_hijacking
+attack_data/T1547.003/timeprovider_reg/timeprovider_reg
+attack_data/T1547.005/malicious_ssp/malicious_ssp
+attack_data/T1547.008/atomic_red_team/atomic_red_team
+attack_data/T1547.010/atomic_red_team/atomic_red_team
+attack_data/T1548.002/atomic_red_team/atomic_red_team
+attack_data/T1548.002/computerdefaults_spawn_proc/computerdefaults_spawn_proc
+attack_data/T1548.002/slui/slui
+attack_data/T1548.002/uac_behavior/uac_behavior
+attack_data/T1553.003/sip/sip
+attack_data/T1555.003/snapattack/snapattack
+attack_data/T1556.002/snapattack/snapattack
+attack_data/T1558.003/powerview-2/powerview-2
+attack_data/T1558.003/unusual_number_of_kerberos_service_tickets_requested/data
+attack_data/T1560.002/snapattack/snapattack
+attack_data/T1562.001/disable-windows-security-defender-features/disable-windows-security-defender-features
+attack_data/T1562.001/disable_defender_logging/disable_defender_logging
+attack_data/T1562.001/disable_gpo/disable_gpo
+attack_data/T1562.001/hotkey_disabled_hidden_user/data
+attack_data/T1562.001/sc_service_start_disabled/sc_service_start_disabled
+attack_data/T1562.004/atomic_red_team/atomic_red_team
+attack_data/T1562.004/njrat_add_firewall_rule/njrat_add_firewall_rule
+attack_data/T1563.002/windows_rdp_connection_successful/data
+attack_data/T1569.002/atomic_red_team/atomic_red_team
+attack_data/T1569.002/malicious_powershell_executed_as_a_service/data
+attack_data/T1569/snapattack/snapattack
+attack_data/T1572/ssh_proxy_command/ssh_proxy_command
+attack_data/T1574.001/atomic_red_team/atomic_red_team
+attack_data/T1620/common_language_runtim_loaded/common_language_runtim_loaded
+evtx/4794_DSRM_password_change_t1098.evtx
+evtx/CA_4624_4625_LogonType2_LogonProc_chrome.evtx
+evtx/CA_Mimikatz_Memssp_Default_Logs_Sysmon_11.evtx
+evtx/DE_1102_security_log_cleared.evtx
+evtx/DE_UAC_Disabled_Sysmon_12_13.evtx
+evtx/DE_suspicious_remote_eventlog_svc_access_5145.evtx
+evtx/DE_sysmon-3-rdp-tun.evtx
+evtx/LM_Remote_Service02_7045.evtx
+evtx/LM_ScheduledTask_ATSVC_target_host.evtx
+evtx/LM_WMIC_4648_rpcss.evtx
+evtx/LM_impacket_docmexec_mmc_sysmon_01.evtx
+evtx/LM_winrm_target_wrmlogs_91_wsmanShellStarted_poorLog.evtx
+evtx/LM_xp_cmdshell_MSSQL_Events.evtx
+evtx/LsassSilentProcessExit_process_exit_monitor_3001_lsass.evtx
+evtx/MSSQL_multiple_failed_logon_EventID_18456.evtx
+evtx/PrivEsc_SeImpersonatePriv_enabled_back_for_upnp_localsvc_4698.evtx
+evtx/RogueWinRM.evtx
+evtx/Sysmon_10_Evasion_Suspicious_NtOpenProcess_CallTrace.evtx
+evtx/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx
+evtx/Sysmon_UACME_30.evtx
+evtx/Sysmon_UACME_33.evtx
+evtx/Sysmon_UACME_34.evtx
+evtx/Sysmon_UACME_38.evtx
+evtx/Sysmon_uacme_58.evtx
+evtx/UACME_59_Sysmon.evtx
+evtx/Zerologon_VoidSec_CVE-2020-1472_4626_LT3_Anonym_follwedby_4742_DC_Anony_DC.evtx
+evtx/dc_applog_ntdsutil_dfir_325_326_327.evtx
+evtx/de_portforward_netsh_rdp_sysmon_13_1.evtx
+evtx/dfir_rdpsharp_target_RdpCoreTs_168_68_131.evtx
+evtx/dicovery_4661_net_group_domain_admins_target.evtx
+evtx/evasion_codeinj_odzhan_spoolsv_sysmon_10_1.evtx
+evtx/evasion_execution_imageload_wuauclt_lolbas.evtx
+evtx/exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx
+evtx/exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx
+evtx/persistence_security_dcshadow_4742.evtx
+evtx/privesc_registry_symlink_CVE-2020-1377.evtx
+evtx/remote_file_copy_system_proc_file_write_sysmon_11.evtx
+evtx/remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC.evtx
+evtx/sharprdp_sysmon_7_mstscax.dll.evtx
+evtx/smbmap_upload_exec_sysmon.evtx
+evtx/susp_explorer_exec.evtx
+evtx/sysmon_11_1_lolbas_downldr_desktopimgdownldr.evtx
+evtx/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx
+evtx/sysmon_13_keylogger_directx.evtx
+evtx/sysmon_1_7_elevate_uacbypass_sysprep.evtx
+evtx/sysmon_1_exec_via_sql_xpcmdshell.evtx
+evtx/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx
+evtx/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx
+evtx/win10_4703_SeDebugPrivilege_enabled.evtx
+evtx_mitre/TA0002-Execution/T1047-Windows Management Instrumentation/ID1-WMI spwaning PowerShell process - WMImplant.evtx
+evtx_mitre/TA0002-Execution/T1047-Windows Management Instrumentation/ID4688-5145-WMIexec execution via SMB.evtx
+evtx_mitre/TA0002-Execution/T1053.005-Scheduled Task/ID5145-Remote schedule task creation (ATexec).evtx
+evtx_mitre/TA0002-Execution/T1569.002-Service execution/ID7009-Service deployment time out (meterpreter).evtx
+evtx_mitre/TA0003-Persistence/T1098.xxx-Account manipulation/ID33205-SQL Server member added to database role.evtx
+evtx_mitre/TA0003-Persistence/T1098.xxx-Account manipulation/ID33205-SQL Server user linked to a database.evtx
+evtx_mitre/TA0003-Persistence/T1098.xxx-Account manipulation/ID4724-5145-password reset with setNTLM (Mimikatz).evtx
+evtx_mitre/TA0003-Persistence/T1098.xxx-Account manipulation/ID4728-Massive account group membership change.evtx
+evtx_mitre/TA0003-Persistence/T1098.xxx-Account manipulation/ID4742,5136-SPN set on computer account.evtx
+evtx_mitre/TA0003-Persistence/T1136-Create account/ID4720-4726 Fast created-deleted user.evtx
+evtx_mitre/TA0003-Persistence/T1136-Create account/ID4720-Admin like user created.evtx
+evtx_mitre/TA0003-Persistence/T1136-Create account/ID4722-Guest account activated.evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID13-New service for Mimikatz.evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID4688-Service permissions modified (sc).evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID4697-MSF payload deployed via service.evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service abuse with Failure Command.evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service abuse with malicious path.evtx
+evtx_mitre/TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service creation (PowerShell).evtx
+evtx_mitre/TA0003-Persistence/T1546-Event Triggered Execution/ID5136-AdminSDholder backdoor obfuscation (via localizationDisplayId).evtx
+evtx_mitre/TA0003-Persistence/T1574-Hijack Execution Flow/ID4688-DNS DLL serverlevelplugindll command.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1068-Exploitation for Privilege Escalation/ID4673-Privilege SeMachineAccountPrivilege called.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1134-Access Token Manipulation/ID4688,4624-RottenPotatoNG.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1484-Domain or Tenant Policy Modification/ID 4865 4706 - trust added.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1546-Image File Execution Options Injection/ID1-CMD executed via sticky key call.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1546-Image File Execution Options Injection/ID11-New sethc file created from CMD copy.evtx
+evtx_mitre/TA0004-Privilege Escalation/T1546-Image File Execution Options Injection/ID12,13-Stickey key registry update.evtx
+evtx_mitre/TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5136-Permission change on OU by user.evtx
+evtx_mitre/TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5143-File share permissions changed.evtx
+evtx_mitre/TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID800-4103-4104 Defender exclusion added (PowerShell).evtx
+evtx_mitre/TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID33205-SQL Server Database audit specification deleted.evtx
+evtx_mitre/TA0005-Defense Evasion/T1562.004-Impair Defenses-Disable or Modify System Firewall/ID2004-Any any firewall rule created.evtx
+evtx_mitre/TA0006-Credential Access/T1003-Credential dumping/ID4656-4663-4658 Mimikatz sekurlsa password dump.evtx
+evtx_mitre/TA0006-Credential Access/T1003-Credential dumping/ID4661-Suspicious SAM access to password attributes by LSASS (Dcshadow).evtx
+evtx_mitre/TA0006-Credential Access/T1110.xxx-Brut force/ID4-OpenSSH brutforce with valid users.evtx
+evtx_mitre/TA0006-Credential Access/T1555-Credentials from Password Stores/ID4662-Sensitve DPAPI attributes accessed.evtx
+evtx_mitre/TA0006-Credential Access/T1557-Man in the middle/ID5145-Print spooler bug abuse.evtx
+evtx_mitre/TA0006-Credential Access/T1558-Steal or Forge Kerberos Tickets/ID4769-Kerberoast ticket with low encryption.evtx
+evtx_mitre/TA0006-Credential Access/T1649- Steal or Forge Authentication Certificates/ID 4886-4887 - ADCS ESC 2.evtx
+evtx_mitre/TA0007-Discovery/T1016-System Network Configuration Discovery/ID6004-DNS-server-failed zone transfer.evtx
+evtx_mitre/TA0007-Discovery/T1016-System Network Configuration Discovery/ID800-4103-4104-Firewall configuration enumerated (PowerShell).evtx
+evtx_mitre/TA0007-Discovery/T1018-Remote System Discovery/ID5145-DNS hosts files access via network share.evtx
+evtx_mitre/TA0007-Discovery/T1069-Permission Groups Discovery/ID4688-Group discovery via commandline.evtx
+evtx_mitre/TA0007-Discovery/T1087-Account discovery/ID4662-4624-Honeypot account property read.evtx
+evtx_mitre/TA0007-Discovery/T1087-Account discovery/ID4769-Kerberos TGS host enumeration (Bloodhound).evtx
+evtx_mitre/TA0007-Discovery/T1201-Password Policy Discovery/ID4688-Password policy discovery via commandline.evtx
+evtx_mitre/TA0008-Lateral Movement/T1021.001-Remote Desktop Protocol/ID4825-Denied RDP connection with valid credentials.evtx
+evtx_mitre/TA0008-Lateral Movement/T1021.004-Remote Service SSH/ID4-OpenSSH server listening.evtx
+evtx_mitre/TA0008-Lateral Movement/WSUS Remote Code Execution (CVE-2025-59287 filtered.evtx
+evtx_mitre/TA0040-Impact/T1490-Inhibit System Recovery/ID4688-Delete VSS backup (WMI).evtx
+mordor/credential_access/cmd_lsass_memory_dumpert_syscalls
+mordor/credential_access/empire_mimikatz_backupkeys_dcerpc_smb_lsarpc
+mordor/credential_access/empire_mimikatz_sam_access
+mordor/credential_access/psh_input_capture_promptforcreds
+mordor/credential_access/rdp_interactive_taskmanager_lsass_dump
+mordor/defense_evasion/covenant_lolbin_wuauclt_createremotethread
+mordor/defense_evasion/empire_monologue_netntlm_downgrade
+mordor/defense_evasion/empire_wmic_add_user_backdoor
+mordor/defense_evasion/psh_cmstp_execution_bypassuac
+mordor/defense_evasion/psh_disable_eventlog_service_startuptype_modification
+mordor/defense_evasion/psh_stop_event_logging_controlset001_minint_key
+mordor/defense_evasion/reg_meterpreter_process_commandline_logging_disabled
+mordor/defense_evasion/reg_stop_event_logging_controlset001_minint_key
+mordor/discovery/covenant_getdomaingroup_ldap_searchrequest_domain_admins
+mordor/discovery/empire_find_localadmin_smb_svcctl_OpenSCManager
+mordor/execution/cmd_sharpview_pcre_net
+mordor/lateral_movement/covenant_psremoting_grunt
+mordor/lateral_movement/empire_msbuild_dcerpc_wmi_smb
+mordor/lateral_movement/empire_psexec_dcerpc_tcp_svcctl
+mordor/lateral_movement/empire_smbexec_dcerpc_smb_svcctl
+mordor/lateral_movement/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod
+mordor/lateral_movement/mimikatz_CVE-2020-1472_Unauthenticated_NetrServerAuthenticate2
+mordor/lateral_movement/purplesharp_ad_playbook_I
+mordor/persistence/empire_schtasks_creation_execution_elevated_user
+mordor/persistence/empire_wmi_local_event_subscriptions_elevated_user

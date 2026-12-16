@@ -16,7 +16,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1 (M2): AttackPhase.PRIVILEGE_ESCALATION added
 
 # Reserved, non-routable suffixes. Generated credentials and fake domains must use
 # one of these so they can never belong to a real organisation.
@@ -75,7 +75,7 @@ class AdaptModel(BaseModel):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_assignment=True)
 
-    schema_version: Literal["1.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0", "1.1"] = SCHEMA_VERSION  # 1.0 records stay readable
 
 
 class FrozenModel(AdaptModel):

@@ -83,7 +83,9 @@ Plan and decisions D-01…D-12 approved; scope decisions ADR-015 (public dataset
 12 modules, deception network kept, one-command package). **Module M0 (Foundation & Environment) completed
 2026-12-10** (last items `.env.example`, `pyproject.toml`, ADR-017 added 2026-12-16) — see `docs/setup.md`.
 **Module M1 (Shared Core & Contracts) completed 2026-12-16** — `adapt_core/` package, `docs/data-contracts.md`,
-ADR-018; tests in `tests/core/`. Next: **M2 (LightGBM)** and/or M6 (lab design), only when the user explicitly says so.
+ADR-018; tests in `tests/core/`. **M2 (LightGBM) in progress 2026-12-16** — adapt5 + honest protocol done (ADR-019,
+`docs/model-card-lightgbm.md`), targets not met; promotion of the new run awaits approval. Next after M2: M6 (lab design),
+only when the user explicitly says so.
 Work one module at a time; never start the next module automatically.
 
 Environments: Windows `.venv` (Python 3.11, LightGBM/backend); WSL Ubuntu-22.04 `~/adapt-ppo-venv` (Python 3.10,

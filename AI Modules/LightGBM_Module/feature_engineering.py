@@ -32,6 +32,8 @@ from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
+from adapt_core.enums import EventType
+from adapt_core.mapping import map_windows_event
 
 LOGGER = logging.getLogger(__name__)
 
@@ -223,11 +225,19 @@ KEYWORD_FAMILIES: Dict[str, str] = {
 # (all groups are non-capturing "(?:...)": pandas warns on capture groups)
 _KEYWORD_RE = {k: re.compile(v, re.IGNORECASE) for k, v in KEYWORD_FAMILIES.items()}
 
+# Counts per canonical event type (adapt_core.mapping, Module M1): the same
+# vocabulary the lab's Linux/application logs are mapped to. Always computed
+# (cached with the windows); used by the model only if the config enables it.
+CANONICAL_FEATURES: List[str] = [
+    f"ce_{t.value}" for t in EventType if t is not EventType.HONEYTOKEN_USE
+]
+
 COUNT_FEATURES: List[str] = (
     list(SECURITY_EVENTS) + list(SYSMON_EVENTS) + list(POWERSHELL_EVENTS)
     + ["sys_service_install", "lsass_access", "logon_type_network",
        "logon_type_remote_interactive", "kerberos_rc4_ticket"]
     + list(KEYWORD_FAMILIES)
+    + CANONICAL_FEATURES
 )
 
 # Everything measured per window (also feeds the PPO observation mapping).
@@ -250,8 +260,10 @@ RECORDING_STYLE_FEATURES: List[str] = [
 ]
 
 # Ordered LightGBM input (before the process-name vocabulary is appended).
+# Canonical counts are optional extras (config features.canonical_counts).
 MODEL_FEATURES: List[str] = [
-    f for f in BEHAVIOUR_FEATURES if f not in RECORDING_STYLE_FEATURES
+    f for f in BEHAVIOUR_FEATURES
+    if f not in RECORDING_STYLE_FEATURES and f not in CANONICAL_FEATURES
 ]
 
 # Indicators of something being *done* in a window (programs started,
@@ -319,6 +331,19 @@ def event_indicators(df: pd.DataFrame) -> pd.DataFrame:
     text = df["text"]
     for name, rx in _KEYWORD_RE.items():
         ind[name] = text.str.contains(rx, na=False).astype(np.int16)
+
+    # Canonical event type per event (mapped once per distinct id/channel/logon combination)
+    category = np.where(is_sysmon, "Sysmon", np.where(is_ps, "PowerShell", np.where(
+        _chan(df, "WinRM"), "WinRM", np.where(is_system, "System", "Security"))))
+    remote = (eid.eq(4624) & df["logon_type"].eq(10)).to_numpy()
+    keys = pd.Series(list(zip(eid.to_numpy(), category, remote)), index=df.index)
+    lookup = {
+        k: "ce_" + map_windows_event(int(k[0]), k[1], {"LogonType": 10} if k[2] else None).event_type.value
+        for k in set(keys)
+    }
+    ce = keys.map(lookup)
+    for name in CANONICAL_FEATURES:
+        ind[name] = ce.eq(name).astype(np.int16)
     return ind
 
 
