@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------
+# ADAPT — example organisation profile (FR-01)
+# ---------------------------------------------------------------
+# A FICTIONAL company that the deception network imitates. Used by the
+# seeding scripts (M6/M8) and the LLM content generator (M4).
+# Validated by adapt_core.OrgProfile (see docs/data-contracts.md §2.7).
+# The domain must end in a reserved lab suffix (.lab .local .test .example .invalid).
+# ---------------------------------------------------------------
+
+schema_version: "1.0"
+org_name: Indus Logistics (Pvt) Ltd
+domain: corp.induslogistics.lab
+netbios_name: CORP
+industry: Freight and logistics
+country: Pakistan
+
+departments:
+  - {name: Finance, code: FIN, headcount: 18}
+  - {name: Human Resources, code: HR, headcount: 9}
+  - {name: Information Technology, code: IT, headcount: 12}
+  - {name: Operations, code: OPS, headcount: 40}
+  - {name: Sales, code: SAL, headcount: 22}
+
+naming:
+  user_format: "{first}.{last}"          # e.g. ayesha.khan
+  host_format: "{dept}-{type}-{nn:02d}"  # e.g. FIN-WS-07
+  service_account_prefix: svc_            # e.g. svc_sql_backup
+
+asset_types:
+  - domain_controller
+  - file_server
+  - database
+  - web_server
+  - ssh_server
+  - workstation
+
+decoys:
+  - decoy_id: dc-01
+    asset_type: domain_controller
+    hostname: DC01
+    services:
+      - {name: ldap, port: 389}
+      - {name: kerberos, port: 88}
+      - {name: smb, port: 445}
+  - decoy_id: fs-01
+    asset_type: file_server
+    hostname: FS-DECOY-01
+    services:
+      - {name: smb, port: 445}
+  - decoy_id: db-01
+    asset_type: database
+    hostname: DB-FIN-01
+    services:
+      - {name: postgres, port: 5432}
+  - decoy_id: web-01
+    asset_type: web_server
+    hostname: WEB-INTRA-01
+    services:
+      - {name: http, port: 80}
+  - decoy_id: ssh-01
+    asset_type: ssh_server
+    hostname: OPS-SSH-01
+    services:
+      - {name: ssh, port: 22}
+
+honeytokens:
+  fake_users: 25
+  spn_accounts: 3
+  gpp_password_lure: true
+  documents_per_share: 10

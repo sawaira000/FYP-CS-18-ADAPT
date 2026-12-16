@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------
+# ADAPT — shared package + tool configuration (pytest + ruff)
+# ---------------------------------------------------------------
+# Installable package: only `adapt_core` (shared data contracts, M1).
+# Install it editable into each environment from the repo root:
+#   pip install -e .
+# The AI modules are run from their own folders; exact versions are
+# pinned in requirements/*.txt.
+#
+# Tests run per environment:
+#   adapt_core (either env):     python -m pytest tests/core
+#   LightGBM (Windows .venv):    cd "AI Modules/LightGBM_Module"; python -m pytest tests
+#   PPO (WSL ~/adapt-ppo-venv):  cd "AI Modules/PPO_Module" && python -m pytest tests
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adapt-core"
+version = "0.1.0"
+description = "ADAPT shared data contracts (FYP CS-18: Autonomous Dynamic AI-Driven Deception Platform)"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "PyYAML>=6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["adapt_core*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra"
+# Never collect tests from third-party code, datasets or environments
+norecursedirs = [
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "Datasets",
+    "data",
+    "node_modules",
+    "logs",
+    "results",
+    "checkpoints",
+]
+
+[tool.ruff]
+# Lowest Python version in use (PPO venv in WSL)
+target-version = "py310"
+line-length = 120
+extend-exclude = ["Datasets", "data", "logs", "results", "checkpoints"]
+
+[tool.ruff.lint]
+# pycodestyle errors/warnings, pyflakes, import order, bugbear
+select = ["E", "W", "F", "I", "B"]
+ignore = ["E501"]  # line length is left to the formatter
+
+[tool.ruff.format]
+quote-style = "double"

@@ -21,6 +21,46 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-16 — ✅ Module M1 complete: shared core & data contracts (Claude)
+User approved the formats and installing Pydantic v2 in both environments.
+- **Installed:** pydantic 2.14.4 (+ pydantic-core 2.50.5, annotated-types, typing-inspection; typing-extensions
+  on Windows) in `.venv` and `~/adapt-ppo-venv`; `adapt-core 0.1.0` editable (`pip install -e .`) in both.
+- **Created:** `adapt_core/` (`__init__`, `_base`, `enums`, `events`, `classification`, `decision`, `artefact`,
+  `alert`, `org_profile`, `mapping`, `config`, `logs`, `integrity`), `config/org_profile.example.yaml`,
+  `tests/core/` (conftest + 8 test files).
+- **Modified:** `pyproject.toml` (now also builds `adapt_core`: setuptools backend, deps pydantic + PyYAML),
+  `requirements/ml.txt` (+pydantic), `requirements/lock-windows.txt` and `lock-wsl-ppo.txt` (regenerated),
+  `AI Modules/PPO_Module/scripts/setup.sh` (installs adapt_core), `docs/data-contracts.md` (approved v1.0),
+  `docs/decisions.md` (ADR-018), `docs/setup.md`, `CLAUDE.md` §10.
+- **Bugs fixed during build:** Pydantic's Rust regex has no look-ahead (artefact name rule moved to a validator);
+  artefact content must not be whitespace-stripped (hash would break); Samba `openat` resource kept only the path.
+- **Tests:** adapt_core **194 passed, 2 skipped** on Windows (PPO cross-checks skipped) and **194 passed,
+  2 skipped** in WSL (LightGBM cross-checks skipped), so every cross-check ran in one of the two. Real
+  `predict.py` output and real PPO `decide()` output convert into the contracts. Regression: LightGBM 11/11,
+  PPO 33/33. `import adapt_core` works from both module folders. `setup.sh` re-run OK.
+- **Not done / pending:** nothing committed (user said "not yet" for M0 items; M1 also uncommitted). Modules do
+  not use the contracts yet (M2/M3). No model manifests written yet (M2/M3). Ruff configured, not installed.
+
+### 2026-12-16 — M1 started: data-contract draft for review (Claude)
+- User authorised starting M1 (Shared Core & Data Contracts).
+- Read existing interfaces: `LightGBM_Module/predict.py` + `bridge.py` output, `PPO_Module/agent/policy.py`
+  (`decide()`), `environment/actions.py` (6 actions), `observation_builder.py` (12 features), label scheme adapt4.
+- Created: `docs/data-contracts.md` (DRAFT v1.0): 7 formats, canonical event types + log mapping table, shared
+  utilities, tests, open choices.
+- Pending: user approval of the formats, and of installing Pydantic v2 + editable `adapt_core` in both venvs.
+  No code written yet.
+
+### 2026-12-16 — M0 remaining items completed (Claude)
+Three items in the M0 feature list (`docs/module-plan.md`) had not been created; added now.
+- Created: `.env.example` (all settings/keys, placeholders only; PPO keys used now, backend/LLM/lab keys reserved),
+  `pyproject.toml` (tool config only: pytest `-ra` + `norecursedirs` for Datasets/.venv/etc.; ruff py310, line 120,
+  rules E/W/F/I/B; not a build file).
+- Modified: `docs/decisions.md` (ADR-017: `Datasets/` = raw data, `data/` = processed), `docs/module-plan.md` and
+  `docs/development-roadmap.md` (`data/raw` → `Datasets/`), `docs/setup.md` (new section 7).
+- Tests with the new config: LightGBM **11/11 passed** (Windows .venv, configfile pyproject.toml), PPO **33/33
+  passed** (WSL, 2 known gymnasium warnings).
+- Not done: ruff is configured but not installed (needs approval); no code linted yet.
+
 ### 2026-12-10 — Supervisor progress report added (Claude)
 - Created: `docs/progress-report-M0.md` (Markdown export of the Claude Doc "ADAPT progress report: Module M0 and
   work done", https://claude.ai/artifact/DhcLfAkeXH5NxGLG69Qtgp): AI module training levels, environment and purpose

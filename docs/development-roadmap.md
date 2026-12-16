@@ -12,7 +12,7 @@ Hard deadline: final demo/report by end of March 2027 (≈16 weeks from today).
 | 4 | Install WSL2 + Ubuntu + Python 3.10 + CyberBattleSim | M0 | install, admin |
 | 5 | Install Docker Engine in WSL2 | M0 | install, admin |
 | 6 | Repo hygiene (.gitignore, untrack caches/log, fix paths) | M0 | file deletion + commit |
-| 7 | Download datasets into git-ignored `data/raw/` | M0 | external access |
+| 7 | Download datasets into git-ignored `Datasets/` (ADR-017) | M0 | external access |
 | 8 | Run existing tests → baseline report | M0 | — |
 | 9 | `adapt_core` schemas + org profile + event mapping | M1 | schema review |
 | 10 | LightGBM reproduce → improve → new model version | M2 | each training run |

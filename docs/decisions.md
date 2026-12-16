@@ -37,3 +37,24 @@ Format: `ADR-NNN — Title` · Date · Status (Proposed / Accepted / Superseded)
   VLAN (the lab / deception network), (4) dashboard — delivered through the existing 12 modules M0–M11
   (mapping in `module-plan.md`). The deception network stays fully in scope.
 - **Final package:** one-command install & run (Docker Compose + setup script), delivered in M11.
+
+## ADR-017 — Dataset location: `Datasets/` for raw data, `data/` for processed files
+- **Date:** 2026-12-16 · **Status:** Accepted (completes M0)
+- **Context:** the M0 plan said "download datasets to `data/raw`", but the datasets were already organised in
+  `Datasets/` and the code (`LightGBM_Module/train.py`, PPO `scripts/setup.sh`) reads them from there.
+- **Decision:** `Datasets/` (git-ignored) is the official raw public-dataset location. `data/` (git-ignored) is
+  reserved for processed/intermediate files (feature caches, local database) and is created on demand. Both are
+  configurable via `ADAPT_DATASETS_DIR` / `ADAPT_DATA_DIR` in `.env.example`.
+- **Consequences:** no 22 GB move and no code change; plan documents updated to say `Datasets/`.
+
+## ADR-018 — Shared data contracts in `adapt_core` (Module M1)
+- **Date:** 2026-12-16 · **Status:** Accepted (formats reviewed and approved by the user)
+- **Decision:** one installable package `adapt_core` (Pydantic 2.14 + PyYAML only) defines the 7 contracts,
+  the canonical event vocabulary and log mapping, config loader, logging and model-integrity checks
+  (`docs/data-contracts.md`). Installed editable (`pip install -e .`) into both the Windows and the WSL environment.
+- **Details:** unknown fields rejected; timestamps must be timezone-aware (stored UTC); records are immutable;
+  `Classification` / `DeceptionDecision` mirror today's LightGBM / PPO outputs (with `from_lightgbm` /
+  `from_policy` converters); fake domains and credentials must use a reserved lab suffix; honeytoken flagging
+  keeps the original event type. Phase list = adapt4 + reserved `benign`/`unknown`; risk thresholds 0.3 / 0.6.
+- **Consequences:** modules depend on `adapt_core`, never on each other's internals. A format change bumps
+  `schema_version`. Tests cross-check the action list and observation order against the PPO module.

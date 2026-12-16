@@ -32,8 +32,10 @@ if [ -f "$LOCK" ]; then
 else
   "$PY" -m pip install --quiet -r "$MODULE_DIR/requirements.txt"
 fi
+# Shared data contracts (Module M1), installed from the repo root
+"$PY" -m pip install --quiet --editable "$REPO_ROOT"
 
-"$PY" -c "import cyberbattle, stable_baselines3; print('cyberbattle + SB3 OK')"
+"$PY" -c "import cyberbattle, stable_baselines3, adapt_core; print('cyberbattle + SB3 + adapt_core OK')"
 echo "=== Setup complete ==="
 echo "Activate     : source $VENV/bin/activate"
 echo "Run tests    : python -m pytest tests"

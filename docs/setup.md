@@ -45,17 +45,21 @@ git -C "Datasets\Lightgbm datasets\Security-Datasets-master" sparse-checkout set
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements\dev.txt     # exact pins; lock-windows.txt = full set
+.\.venv\Scripts\python.exe -m pip install -e .                          # shared adapt_core package (M1)
+.\.venv\Scripts\python.exe -m pytest tests\core -q                      # adapt_core tests
 cd "AI Modules\LightGBM_Module"; ..\..\.venv\Scripts\python.exe -m pytest tests -q
 ```
-Expected: **11 passed**.
+Expected: adapt_core **194 passed, 2 skipped** (the PPO cross-checks, which run in WSL); LightGBM **11 passed**.
 
 ## 5. PPO environment (Ubuntu)
 ```bash
 cd "/mnt/d/<path-to-repo>/AI Modules/PPO_Module"
-bash scripts/setup.sh                    # creates ~/adapt-ppo-venv: CPU torch, CyberBattleSim, pinned packages
+bash scripts/setup.sh                    # creates ~/adapt-ppo-venv: CPU torch, CyberBattleSim, pinned packages, adapt_core
 ~/adapt-ppo-venv/bin/python -m pytest tests -q
+(cd ../.. && ~/adapt-ppo-venv/bin/python -m pytest tests/core -q)   # adapt_core tests
 ```
-Expected: **33 passed** (2 harmless gymnasium warnings).
+Expected: **33 passed** (2 harmless gymnasium warnings); adapt_core **194 passed, 2 skipped** (the LightGBM
+cross-checks, which run on Windows).
 Overrides: `ADAPT_PPO_VENV`, `ADAPT_PPO_PYTHON`, `CBS_DIR`.
 
 ## 6. Docker Engine (Ubuntu)
@@ -64,7 +68,16 @@ Installed from Docker's official apt repository (https://docs.docker.com/engine/
 `sudo usermod -aG docker $USER` (re-open the shell). Check: `docker run --rm hello-world`, `docker compose version`.
 systemd is enabled in Ubuntu-22.04 on WSL by default, so Docker starts automatically.
 
-## 7. Later modules
+## 7. Local settings and tool config
+- **`.env.example`** lists every setting the project uses (data folders, PPO venv, and the keys reserved for the
+  backend, LLM and lab). Copy it to `.env` (git-ignored) and fill in local values; never commit `.env`.
+  `Copy-Item .env.example .env`
+- **`pyproject.toml`** holds the shared pytest and ruff configuration (tests skip `Datasets/`, `.venv/` etc.).
+  Tests still run per module, as in sections 4 and 5. Ruff is configured but not installed yet.
+- **Data folders (ADR-017):** `Datasets/` = raw public datasets; `data/` = processed files, created on demand.
+  Both are git-ignored.
+
+## 8. Later modules
 - **M4 (LLM):** Ollama for Windows + Llama 3 8B Q4 (≈4.7 GB) — installed in M4, with approval.
 - **M9 (Dashboard):** React + TypeScript via Vite — set up in M9.
 

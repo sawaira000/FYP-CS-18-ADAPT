@@ -32,11 +32,11 @@ AI services, backend and dashboard together — delivered in M11.
 **Purpose:** a reproducible, clean base so every later module can be run and tested.
 **Features:** root `.gitignore`; untrack caches/large logs; Python 3.11 venv (Windows); WSL2 + Ubuntu + Python 3.10 +
 CyberBattleSim; Docker Engine in WSL2; `requirements/*.txt` pinned; `.env.example`; `pyproject.toml` with
-ruff + pytest config; `data/` (git-ignored) layout; dataset acquisition; remove hardcoded paths in scripts.
+ruff + pytest config; `Datasets/` (raw) + `data/` (processed) layout, both git-ignored (ADR-017); dataset acquisition; remove hardcoded paths in scripts.
 **Technologies:** Python 3.11/3.10, pip/venv, WSL2, Docker Engine, Git.
 **Dependencies:** user approvals for installs (Python 3.11, WSL2, Docker, packages) and git changes.
 **Steps:** 1) approve installs; 2) install & verify; 3) hygiene changes (approval for untracking/deleting);
-4) download datasets to `data/raw`; 5) run existing LightGBM + PPO tests as baseline.
+4) download datasets to git-ignored `Datasets/` (ADR-017; `data/` holds processed files); 5) run existing LightGBM + PPO tests as baseline.
 **Outputs:** working envs, `docs/setup.md` updated, baseline test report.
 **Done when:** `pytest` runs for both modules (results recorded, failures logged as issues); `git status` shows no
 tracked caches; no absolute user paths in code.
