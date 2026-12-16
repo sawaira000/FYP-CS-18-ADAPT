@@ -21,6 +21,13 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-16 18:40 — Models accuracy and requirements report (Claude)
+User asked for a report on all models' accuracy, targets, work done and project requirements.
+- **Created:** Claude Doc https://claude.ai/artifact/NtxWwTBewC1AUuHAnS8yTc; copy `docs/models-accuracy-report.md`.
+- **Modified:** `history.md`. **Deleted:** nothing.
+- Content: success criteria SC-1…SC-8 with status, AI module targets, LightGBM held-out results, PPO status
+  (trained, not evaluated), modules M3–M11 not started, gaps and options for SC-3.
+
 ### 2026-12-16 18:15 — M2 LightGBM: 5 classes, honest evaluation, versioned runs (Claude)
 User approved the M2 plan, 5 classes, all runs (rebuild + E1–E6), python-evtx fallback.
 - **Created:** `docs/m2-plan.md`, `docs/model-card-lightgbm.md`, `AI Modules/LightGBM_Module/tests/test_predictor_m2.py`,
