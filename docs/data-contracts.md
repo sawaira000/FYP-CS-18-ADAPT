@@ -1,8 +1,9 @@
 # ADAPT data contracts (Module M1)
 
 **Status:** v1.0, approved by the user and implemented on 2026-12-16.
-**Package:** `adapt_core/` at the repo root (Pydantic 2.14, Python ≥ 3.10). Tests: `tests/core/` (194 pass in each
-environment; the cross-checks for the other environment are skipped).
+**Package:** `adapt_core/` at the repo root (Pydantic 2.14, Python ≥ 3.10). Tests: `tests/core/` (Windows 235 passed /
+2 skipped, WSL 234 passed / 3 skipped: each environment skips the checks that need the other one's libraries).
+Coverage 100 % of lines and branches; ruff lint + format clean.
 
 ```python
 from adapt_core import CanonicalEvent, Classification, DeceptionDecision, load_org_profile
@@ -226,6 +227,18 @@ original type**, so a Kerberos ticket for a honey SPN is still a `kerberos_servi
 - `from_lightgbm` / `from_policy` tested against real outputs of today's `predict.py` and `policy.py`.
 - Config loader, logging and integrity checker: unit tests (including a tampered file).
 - Import check from both module environments.
+- **Randomised property tests** (`test_core_properties.py`, fixed seeds, standard `random` only): random valid
+  events always round-trip through JSON; random bad fields are always rejected on the right field; output built
+  exactly like `predict.py` (unrounded risk level, 4-decimal rounding) is always accepted, wrong phase/level always
+  rejected; parsers never crash on garbage; any single-bit change in a model file is detected; random env
+  overrides always land on the right keys.
+- **Real windows** (`test_core_real_windows.py`, Windows + datasets): 208 real 60 s windows from Mordor and
+  EVTX-ATTACK-SAMPLES, built as in training, are classified by the trained model and all convert to
+  `Classification` + a valid PPO observation (all 4 phases seen).
+- **Not covered yet:** parsing real lab logs (Samba AD, SSH, web, DB decoys); planned for M6/M7 when the lab runs.
+
+Commands (repo root): `python -m pytest tests/core --cov` · `ruff check adapt_core tests/core` ·
+`ruff format --check adapt_core tests/core` (dev tools from `requirements/dev.txt`, Windows env).
 
 ## 7. Choices taken (approved 2026-12-16)
 1. **Phase list:** today's 4 phases plus reserved `benign`/`unknown`. A fifth class (D-08) would be added in M2

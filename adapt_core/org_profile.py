@@ -103,7 +103,9 @@ class OrgProfile(AdaptModel):
         allowed = set(self.asset_types)
         for d in self.decoys:
             if d.asset_type not in allowed:
-                raise ValueError(f"decoy {d.decoy_id!r} has asset_type {d.asset_type.value!r} not listed in asset_types")
+                raise ValueError(
+                    f"decoy {d.decoy_id!r} has asset_type {d.asset_type.value!r} not listed in asset_types"
+                )
         return self
 
 

@@ -13,6 +13,7 @@ from .enums import ArtefactKind
 
 MAX_CONTENT_CHARS = 200_000
 
+
 def _not_dot_name(value: str) -> str:
     if value in (".", ".."):
         raise ValueError("name must be a file name, not '.' or '..'")

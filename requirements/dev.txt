@@ -1,3 +1,5 @@
 # Generated 2026-12-10 from the project .venv (Python 3.11.9, Windows). Exact pins.
 -r ml.txt
 pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7

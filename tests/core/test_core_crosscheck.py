@@ -66,9 +66,13 @@ def test_real_lightgbm_output_converts():
 
     predictor = ADAPTPredictor()
     result = predictor.predict_events(demo_events())
-    c = Classification.from_lightgbm(result, session_id=uuid.uuid4(), window_start=T0,
-                                     window_end=T0 + timedelta(seconds=predictor.window_seconds),
-                                     model_version=f"lgbm-{predictor.label_scheme}-{predictor.version}")
+    c = Classification.from_lightgbm(
+        result,
+        session_id=uuid.uuid4(),
+        window_start=T0,
+        window_end=T0 + timedelta(seconds=predictor.window_seconds),
+        model_version=f"lgbm-{predictor.label_scheme}-{predictor.version}",
+    )
     assert c.phase.value == result["attack_phase_name"]
     assert len(result["ppo_observation"]) == len(OBSERVATION_FEATURES)
 

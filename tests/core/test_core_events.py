@@ -11,8 +11,8 @@ from pydantic import ValidationError
 
 from adapt_core import SCHEMA_VERSION, CanonicalEvent, EventType, LogSource, Outcome, Session
 
-
 # ----------------------------------------------------------------- CanonicalEvent: valid
+
 
 def test_event_valid_minimal(event_data):
     ev = CanonicalEvent(**event_data)
@@ -53,6 +53,7 @@ def test_event_honeytoken_use_valid(event_data):
 
 
 # ----------------------------------------------------------------- CanonicalEvent: invalid
+
 
 @pytest.mark.parametrize("missing", ["ts", "source", "host", "event_type", "outcome"])
 def test_event_missing_required(event_data, missing):
@@ -105,9 +106,18 @@ def test_event_wrong_schema_version(event_data):
 
 # ----------------------------------------------------------------- Session
 
+
 def test_session_valid_and_dedup(t0):
-    s = Session(attacker_key="10.10.0.50", src_ip="10.10.0.50", started_at=t0, last_seen=t0 + timedelta(minutes=5),
-                hosts=["DC01", "FS-DECOY-01", "DC01"], event_count=12, current_phase="discovery", max_risk=0.4)
+    s = Session(
+        attacker_key="10.10.0.50",
+        src_ip="10.10.0.50",
+        started_at=t0,
+        last_seen=t0 + timedelta(minutes=5),
+        hosts=["DC01", "FS-DECOY-01", "DC01"],
+        event_count=12,
+        current_phase="discovery",
+        max_risk=0.4,
+    )
     assert s.hosts == ["DC01", "FS-DECOY-01"]
     assert s.status.value == "active"
 

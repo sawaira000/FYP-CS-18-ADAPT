@@ -21,6 +21,23 @@ Newest entries first. Timestamps are local time (PKT, UTC+5).
 
 ## Log
 
+### 2026-12-16 — M1 test gaps closed: lint, coverage, property tests, real windows (Claude)
+User asked to make M1 completely done. Installed (approved) dev tools in Windows `.venv`: pytest-cov 7.1.0
+(+coverage 7.18.0), ruff 0.17.7.
+- **Lint:** ruff found only import order (5) + layout; auto-fixed and formatted `adapt_core/` and `tests/core/`
+  (no logic change). Now `ruff check` and `ruff format --check` are clean.
+- **Coverage:** was 99 %; 7 missed lines covered by new `tests/core/test_core_edges.py` → **100 % lines and branches**.
+- **Property tests:** new `tests/core/test_core_properties.py` (34 cases × hundreds of random inputs, fixed
+  seeds, stdlib `random`). All passed first run — no bugs found.
+- **Real windows:** new `tests/core/test_core_real_windows.py`: 208 real 60 s windows (Mordor 4/folder +
+  150 EVTX snippets) classified by the trained model; all convert to `Classification` + valid PPO observation;
+  all 4 phases seen (~30 s). First run built only 92 windows (threshold 100) → sample enlarged.
+- **Modified:** `requirements/dev.txt` (+pytest-cov, ruff), `requirements/lock-windows.txt` (regenerated),
+  `pyproject.toml` (coverage config), `docs/data-contracts.md`, `docs/setup.md`.
+- **Results:** Windows adapt_core **235 passed, 2 skipped**; WSL **234 passed, 3 skipped**; LightGBM 11/11;
+  PPO 33/33.
+- **Still open (by design):** real lab-log parsing tests → M6/M7. Not committed yet.
+
 ### 2026-12-16 — ✅ Module M1 complete: shared core & data contracts (Claude)
 User approved the formats and installing Pydantic v2 in both environments.
 - **Installed:** pydantic 2.14.4 (+ pydantic-core 2.50.5, annotated-types, typing-inspection; typing-extensions

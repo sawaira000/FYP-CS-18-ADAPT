@@ -18,7 +18,12 @@ def cls_data(sid, window):
         "window_start": start,
         "window_end": end,
         "phase": "lateral_movement",
-        "probabilities": {"discovery": 0.1, "credential_access": 0.2, "lateral_movement": 0.6, "post_exploitation": 0.1},
+        "probabilities": {
+            "discovery": 0.1,
+            "credential_access": 0.2,
+            "lateral_movement": 0.6,
+            "post_exploitation": 0.1,
+        },
         "confidence": 0.6,
         "risk_score": 0.72,
         "risk_level": "HIGH",
@@ -32,8 +37,9 @@ def test_valid(cls_data):
 
 
 def test_from_lightgbm(lgbm_result, sid, window):
-    c = Classification.from_lightgbm(lgbm_result, session_id=sid, window_start=window[0], window_end=window[1],
-                                     model_version="2.0")
+    c = Classification.from_lightgbm(
+        lgbm_result, session_id=sid, window_start=window[0], window_end=window[1], model_version="2.0"
+    )
     assert c.phase is AttackPhase.CREDENTIAL_ACCESS
     assert c.confidence == pytest.approx(0.6123)
     assert c.ad_attack is None
@@ -45,8 +51,9 @@ def test_from_lightgbm_with_ad_attack(lgbm_result, sid, window):
     assert c.ad_attack.name == "kerberoasting" and c.ad_attack.confidence == 0.81
 
 
-@pytest.mark.parametrize("score,level", [(0.0, "LOW"), (0.2999, "LOW"), (0.3, "MEDIUM"), (0.5999, "MEDIUM"),
-                                         (0.6, "HIGH"), (1.0, "HIGH")])
+@pytest.mark.parametrize(
+    "score,level", [(0.0, "LOW"), (0.2999, "LOW"), (0.3, "MEDIUM"), (0.5999, "MEDIUM"), (0.6, "HIGH"), (1.0, "HIGH")]
+)
 def test_risk_level_for(score, level):
     assert risk_level_for(score).value == level
 
@@ -58,8 +65,11 @@ def test_risk_level_rounding_tolerance(cls_data):
 
 def test_window_order(cls_data):
     assert_invalid(Classification, {**cls_data, "window_end": cls_data["window_start"]}, contains="window_end")
-    assert_invalid(Classification, {**cls_data, "window_end": cls_data["window_start"] - timedelta(seconds=1)},
-                   contains="window_end")
+    assert_invalid(
+        Classification,
+        {**cls_data, "window_end": cls_data["window_start"] - timedelta(seconds=1)},
+        contains="window_end",
+    )
 
 
 def test_probabilities_must_sum_to_one(cls_data):

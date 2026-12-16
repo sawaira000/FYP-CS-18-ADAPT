@@ -54,8 +54,15 @@ def test_departments(profile_data):
     assert_invalid(OrgProfile, bad, field="departments.0.headcount")
 
 
-@pytest.mark.parametrize("fmt,msg", [("{first}.{surname}", "unknown placeholder"), ("plainname", "at least one"),
-                                     ("{first.__class__}", "unknown placeholder"), ("{first", "not a valid")])
+@pytest.mark.parametrize(
+    "fmt,msg",
+    [
+        ("{first}.{surname}", "unknown placeholder"),
+        ("plainname", "at least one"),
+        ("{first.__class__}", "unknown placeholder"),
+        ("{first", "not a valid"),
+    ],
+)
 def test_user_format(profile_data, fmt, msg):
     bad = copy.deepcopy(profile_data)
     bad["naming"]["user_format"] = fmt
@@ -98,8 +105,11 @@ def test_decoys(profile_data):
 
 def test_asset_types(profile_data):
     assert_invalid(OrgProfile, {**profile_data, "asset_types": ["mainframe"]}, field="asset_types")
-    assert_invalid(OrgProfile, {**profile_data, "asset_types": ["database", "database"], "decoys": []},
-                   contains="duplicate asset type")
+    assert_invalid(
+        OrgProfile,
+        {**profile_data, "asset_types": ["database", "database"], "decoys": []},
+        contains="duplicate asset type",
+    )
 
 
 def test_honeytoken_limits(profile_data):

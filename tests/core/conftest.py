@@ -14,7 +14,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 T0 = datetime(2026, 12, 1, 10, 0, 0, tzinfo=timezone.utc)
 
 
-def assert_invalid(model: type, data: dict[str, Any], field: Optional[str] = None, contains: Optional[str] = None) -> ValidationError:
+def assert_invalid(
+    model: type, data: dict[str, Any], field: Optional[str] = None, contains: Optional[str] = None
+) -> ValidationError:
     """Assert that ``model(**data)`` fails, the error names ``field`` and/or mentions ``contains``."""
     with pytest.raises(ValidationError) as info:
         model.model_validate(data)

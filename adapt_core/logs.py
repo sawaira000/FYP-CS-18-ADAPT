@@ -1,8 +1,8 @@
 """One logging format for every ADAPT module.
 
-    from adapt_core.logs import setup_logging, get_logger
-    setup_logging()                 # level from ADAPT_LOG_LEVEL (default INFO)
-    log = get_logger(__name__)
+from adapt_core.logs import setup_logging, get_logger
+setup_logging()                 # level from ADAPT_LOG_LEVEL (default INFO)
+log = get_logger(__name__)
 """
 
 from __future__ import annotations
@@ -33,8 +33,9 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False)
 
 
-def setup_logging(level: Union[str, int, None] = None, *, json_format: bool = False,
-                  stream: Optional[IO[str]] = None) -> logging.Logger:
+def setup_logging(
+    level: Union[str, int, None] = None, *, json_format: bool = False, stream: Optional[IO[str]] = None
+) -> logging.Logger:
     """Configure the root logger once. Calling again replaces only the handler added by this function."""
     if level is None:
         level = os.environ.get("ADAPT_LOG_LEVEL", "INFO")

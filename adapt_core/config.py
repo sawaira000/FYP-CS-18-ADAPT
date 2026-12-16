@@ -41,7 +41,7 @@ def read_env_file(path: PathLike) -> dict[str, str]:
         if not line or line.startswith("#"):
             continue
         if line.startswith("export "):
-            line = line[len("export "):].lstrip()
+            line = line[len("export ") :].lstrip()
         key, sep, value = line.partition("=")
         key = key.strip()
         if not sep or not key.replace("_", "").isalnum():
@@ -78,11 +78,23 @@ def _apply_overrides(node: dict, env: Mapping[str, str], prefix: str, path: tupl
 
 
 @overload
-def load_config(path: Optional[PathLike] = ..., *, model: type[M], env: Optional[Mapping[str, str]] = ...,
-                env_file: Optional[PathLike] = ..., prefix: str = ...) -> M: ...
+def load_config(
+    path: Optional[PathLike] = ...,
+    *,
+    model: type[M],
+    env: Optional[Mapping[str, str]] = ...,
+    env_file: Optional[PathLike] = ...,
+    prefix: str = ...,
+) -> M: ...
 @overload
-def load_config(path: Optional[PathLike] = ..., *, model: None = ..., env: Optional[Mapping[str, str]] = ...,
-                env_file: Optional[PathLike] = ..., prefix: str = ...) -> dict[str, Any]: ...
+def load_config(
+    path: Optional[PathLike] = ...,
+    *,
+    model: None = ...,
+    env: Optional[Mapping[str, str]] = ...,
+    env_file: Optional[PathLike] = ...,
+    prefix: str = ...,
+) -> dict[str, Any]: ...
 
 
 def load_config(

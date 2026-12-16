@@ -8,7 +8,7 @@ from typing import Annotated, Any, Mapping, Optional, Sequence
 from pydantic import Field, model_validator
 
 from ._base import FrozenModel, IdField, Probability, UtcDatetime, text, utc_now
-from .enums import DecisionStatus, DeceptionAction
+from .enums import DeceptionAction, DecisionStatus
 
 # Order must match PPO_Module/environment/observation_builder.py::OBSERVATION_FEATURES
 # (checked by tests/core/test_core_crosscheck.py when the PPO module is importable).

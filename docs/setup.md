@@ -49,7 +49,8 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest tests\core -q                      # adapt_core tests
 cd "AI Modules\LightGBM_Module"; ..\..\.venv\Scripts\python.exe -m pytest tests -q
 ```
-Expected: adapt_core **194 passed, 2 skipped** (the PPO cross-checks, which run in WSL); LightGBM **11 passed**.
+Expected: adapt_core **235 passed, 2 skipped** (the PPO cross-checks, which run in WSL); LightGBM **11 passed**.
+Quality checks (dev tools): `.\.venv\Scripts\python.exe -m pytest tests\core --cov` (100 %), `.\.venv\Scripts\ruff.exe check adapt_core tests\core`.
 
 ## 5. PPO environment (Ubuntu)
 ```bash
@@ -58,8 +59,8 @@ bash scripts/setup.sh                    # creates ~/adapt-ppo-venv: CPU torch, 
 ~/adapt-ppo-venv/bin/python -m pytest tests -q
 (cd ../.. && ~/adapt-ppo-venv/bin/python -m pytest tests/core -q)   # adapt_core tests
 ```
-Expected: **33 passed** (2 harmless gymnasium warnings); adapt_core **194 passed, 2 skipped** (the LightGBM
-cross-checks, which run on Windows).
+Expected: **33 passed** (2 harmless gymnasium warnings); adapt_core **234 passed, 3 skipped** (the LightGBM
+checks, which run on Windows).
 Overrides: `ADAPT_PPO_VENV`, `ADAPT_PPO_PYTHON`, `CBS_DIR`.
 
 ## 6. Docker Engine (Ubuntu)

@@ -65,7 +65,9 @@ _WRITE_DELETE_MASKS = {"0x2", "0x4", "0x6", "0x10000", "0x40000"}  # WriteData, 
 _WRITE_WORDS = ("WriteData", "AppendData", "DELETE", "WRITE_DAC")
 
 
-def map_windows_event(event_id: int, channel: Optional[str] = None, fields: Optional[Mapping[str, Any]] = None) -> MappedEvent:
+def map_windows_event(
+    event_id: int, channel: Optional[str] = None, fields: Optional[Mapping[str, Any]] = None
+) -> MappedEvent:
     """Map a Windows event (``EventID`` + ``Channel``) to a canonical type."""
     fields = fields or {}
     ch = (channel or "").lower()
@@ -90,7 +92,9 @@ def map_windows_event(event_id: int, channel: Optional[str] = None, fields: Opti
             if mask in _WRITE_DELETE_MASKS or any(w in access for w in _WRITE_WORDS):
                 etype = E.FILE_MODIFY
 
-    outcome = Outcome.FAILURE if (table is WINDOWS_SECURITY_MAP and event_id in _WINDOWS_FAILURE_IDS) else Outcome.SUCCESS
+    outcome = (
+        Outcome.FAILURE if (table is WINDOWS_SECURITY_MAP and event_id in _WINDOWS_FAILURE_IDS) else Outcome.SUCCESS
+    )
     if etype is E.OTHER:
         outcome = Outcome.UNKNOWN
     return MappedEvent(etype, outcome, native_event_id=str(event_id))
@@ -145,7 +149,9 @@ def _samba_ip(remote: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
-_FULL_AUDIT_RE = re.compile(r"smbd_audit:\s*(?P<user>[^|]*)\|(?P<ip>[^|]*)\|(?P<share>[^|]*)\|(?P<op>[a-z_]+)\|(?P<res>ok|fail)\|?(?P<path>.*)$")
+_FULL_AUDIT_RE = re.compile(
+    r"smbd_audit:\s*(?P<user>[^|]*)\|(?P<ip>[^|]*)\|(?P<share>[^|]*)\|(?P<op>[a-z_]+)\|(?P<res>ok|fail)\|?(?P<path>.*)$"
+)
 
 
 def map_samba_full_audit(line: str) -> Optional[MappedEvent]:
@@ -157,21 +163,47 @@ def map_samba_full_audit(line: str) -> Optional[MappedEvent]:
     outcome = Outcome.SUCCESS if m["res"] == "ok" else Outcome.FAILURE
     # openat lines carry an access mode first ("r|file" / "w|file"): keep only the path.
     resource = m["path"].strip("|").split("|")[-1].strip() or m["share"]
-    return MappedEvent(etype, outcome, native_event_id=f"samba:{m['op']}", account=m["user"] or None,
-                       src_ip=m["ip"] or None, resource=resource or None)
+    return MappedEvent(
+        etype,
+        outcome,
+        native_event_id=f"samba:{m['op']}",
+        account=m["user"] or None,
+        src_ip=m["ip"] or None,
+        resource=resource or None,
+    )
 
 
 # --------------------------------------------------------------------------- SSH
 
 _SSH_RULES: list[tuple[re.Pattern[str], EventType, Outcome, str]] = [
     (re.compile(r"Accepted \S+ for (?P<user>\S+) from (?P<ip>\S+)"), E.AUTH_SUCCESS, Outcome.SUCCESS, "sshd:accepted"),
-    (re.compile(r"Failed \S+ for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+)"), E.AUTH_FAILURE, Outcome.FAILURE, "sshd:failed_password"),
+    (
+        re.compile(r"Failed \S+ for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+)"),
+        E.AUTH_FAILURE,
+        Outcome.FAILURE,
+        "sshd:failed_password",
+    ),
     (re.compile(r"Invalid user (?P<user>\S+) from (?P<ip>\S+)"), E.AUTH_FAILURE, Outcome.FAILURE, "sshd:invalid_user"),
     (re.compile(r"sudo:.*COMMAND=(?P<cmd>.+)$"), E.PROCESS_START, Outcome.SUCCESS, "sudo:command"),
-    (re.compile(r"sudo:.*session opened for user (?P<user>\S+)"), E.PRIVILEGE_ASSIGNED, Outcome.SUCCESS, "sudo:session_opened"),
-    (re.compile(r"sshd\[\d+\]:.*session opened for user (?P<user>\S+)"), E.REMOTE_SESSION, Outcome.SUCCESS, "sshd:session_opened"),
+    (
+        re.compile(r"sudo:.*session opened for user (?P<user>\S+)"),
+        E.PRIVILEGE_ASSIGNED,
+        Outcome.SUCCESS,
+        "sudo:session_opened",
+    ),
+    (
+        re.compile(r"sshd\[\d+\]:.*session opened for user (?P<user>\S+)"),
+        E.REMOTE_SESSION,
+        Outcome.SUCCESS,
+        "sshd:session_opened",
+    ),
     (re.compile(r"(?:direct-tcpip|port forwarding)"), E.NETWORK_CONNECTION, Outcome.SUCCESS, "sshd:forwarding"),
-    (re.compile(r"crontab\[\d+\]: \((?P<user>\S+)\) (?:REPLACE|BEGIN EDIT|END EDIT)"), E.SCHEDULED_TASK, Outcome.SUCCESS, "crontab:change"),
+    (
+        re.compile(r"crontab\[\d+\]: \((?P<user>\S+)\) (?:REPLACE|BEGIN EDIT|END EDIT)"),
+        E.SCHEDULED_TASK,
+        Outcome.SUCCESS,
+        "crontab:change",
+    ),
 ]
 
 
@@ -184,8 +216,14 @@ def map_ssh_line(line: str) -> Optional[MappedEvent]:
             user = g.get("user")
             if user:
                 user = user.split("(")[0]  # "root(uid=0)" -> "root"
-            return MappedEvent(etype, outcome, native_event_id=native, account=user, src_ip=g.get("ip"),
-                               command=(g.get("cmd") or "").strip() or None)
+            return MappedEvent(
+                etype,
+                outcome,
+                native_event_id=native,
+                account=user,
+                src_ip=g.get("ip"),
+                command=(g.get("cmd") or "").strip() or None,
+            )
     return None
 
 
@@ -195,10 +233,25 @@ _COMBINED_RE = re.compile(
     r'^(?P<ip>\S+) \S+ (?P<user>\S+) \[[^\]]+\] "(?P<method>[A-Z]+) (?P<path>\S+)[^"]*" (?P<status>\d{3})'
 )
 DEFAULT_LOGIN_PATHS: tuple[str, ...] = ("/login", "/signin", "/wp-login.php", "/admin/login", "/user/login")
-DOCUMENT_EXTENSIONS: tuple[str, ...] = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt", ".zip", ".bak", ".sql", ".config", ".env")
+DOCUMENT_EXTENSIONS: tuple[str, ...] = (
+    ".pdf",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".csv",
+    ".txt",
+    ".zip",
+    ".bak",
+    ".sql",
+    ".config",
+    ".env",
+)
 
 
-def map_web_request(method: str, path: str, status: int, login_paths: Iterable[str] = DEFAULT_LOGIN_PATHS) -> MappedEvent:
+def map_web_request(
+    method: str, path: str, status: int, login_paths: Iterable[str] = DEFAULT_LOGIN_PATHS
+) -> MappedEvent:
     method = method.upper()
     bare = path.split("?", 1)[0].lower()
     outcome = Outcome.SUCCESS if status < 400 else Outcome.FAILURE
@@ -225,16 +278,38 @@ def map_web_access_line(line: str, login_paths: Iterable[str] = DEFAULT_LOGIN_PA
         return None
     mapped = map_web_request(m["method"], m["path"], int(m["status"]), login_paths)
     user = None if m["user"] == "-" else m["user"]
-    return MappedEvent(mapped.event_type, mapped.outcome, mapped.native_event_id, account=user, src_ip=m["ip"],
-                       resource=mapped.resource, command=mapped.command)
+    return MappedEvent(
+        mapped.event_type,
+        mapped.outcome,
+        mapped.native_event_id,
+        account=user,
+        src_ip=m["ip"],
+        resource=mapped.resource,
+        command=mapped.command,
+    )
 
 
 # --------------------------------------------------------------------------- Database
 
 _DB_RULES: list[tuple[re.Pattern[str], EventType, Outcome, str]] = [
-    (re.compile(r"connection authorized: user=(?P<user>\S+)"), E.AUTH_SUCCESS, Outcome.SUCCESS, "postgres:connection_authorized"),
-    (re.compile(r'password authentication failed for user "(?P<user>[^"]+)"'), E.AUTH_FAILURE, Outcome.FAILURE, "postgres:auth_failed"),
-    (re.compile(r"Access denied for user '(?P<user>[^']+)'@'(?P<ip>[^']+)'"), E.AUTH_FAILURE, Outcome.FAILURE, "mysql:access_denied"),
+    (
+        re.compile(r"connection authorized: user=(?P<user>\S+)"),
+        E.AUTH_SUCCESS,
+        Outcome.SUCCESS,
+        "postgres:connection_authorized",
+    ),
+    (
+        re.compile(r'password authentication failed for user "(?P<user>[^"]+)"'),
+        E.AUTH_FAILURE,
+        Outcome.FAILURE,
+        "postgres:auth_failed",
+    ),
+    (
+        re.compile(r"Access denied for user '(?P<user>[^']+)'@'(?P<ip>[^']+)'"),
+        E.AUTH_FAILURE,
+        Outcome.FAILURE,
+        "mysql:access_denied",
+    ),
     (re.compile(r"\sConnect\s+(?P<user>[^@\s]+)@(?P<ip>\S+) on"), E.AUTH_SUCCESS, Outcome.SUCCESS, "mysql:connect"),
     (re.compile(r"(?:statement: |\sQuery\s+)(?P<cmd>.+)$"), E.DB_QUERY, Outcome.SUCCESS, "db:statement"),
 ]
@@ -249,13 +324,18 @@ def map_db_line(line: str) -> Optional[MappedEvent]:
             cmd = (g.get("cmd") or "").strip() or None
             if etype is E.DB_QUERY and cmd and cmd.upper().startswith("GRANT"):
                 etype = E.PRIVILEGE_ASSIGNED
-            return MappedEvent(etype, outcome, native_event_id=native, account=g.get("user"), src_ip=g.get("ip"), command=cmd)
+            return MappedEvent(
+                etype, outcome, native_event_id=native, account=g.get("user"), src_ip=g.get("ip"), command=cmd
+            )
     return None
 
 
 # --------------------------------------------------------------------------- Honeytokens
 
-def flag_honeytokens(event: CanonicalEvent, accounts: Iterable[str] = (), resources: Iterable[str] = ()) -> CanonicalEvent:
+
+def flag_honeytokens(
+    event: CanonicalEvent, accounts: Iterable[str] = (), resources: Iterable[str] = ()
+) -> CanonicalEvent:
     """Return the event with ``is_honeytoken=True`` if its account or resource is a seeded honeytoken.
 
     Account match is case-insensitive and ignores a ``DOMAIN\\`` prefix; resource match is a

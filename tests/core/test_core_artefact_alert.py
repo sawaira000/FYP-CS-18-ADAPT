@@ -14,18 +14,29 @@ GEN = {"model": "llama3:8b-instruct-q4_K_M", "prompt_template": "finance_memo_v1
 
 @pytest.fixture
 def doc_data():
-    return {"kind": "document", "name": "Q4_budget_review.docx", "content": "  Budget memo\n", "target_decoy": "fs-01",
-            "generator": GEN}
+    return {
+        "kind": "document",
+        "name": "Q4_budget_review.docx",
+        "content": "  Budget memo\n",
+        "target_decoy": "fs-01",
+        "generator": GEN,
+    }
 
 
 @pytest.fixture
 def cred_data():
-    return {"kind": "credential", "name": "svc_sql_backup", "content": "svc_sql_backup:Winter2026!",
-            "target_decoy": "dc-01", "generator": {"model": "template"},
-            "credential": {"username": "svc_sql_backup", "secret": "Winter2026!", "domain": "corp.induslogistics.lab"}}
+    return {
+        "kind": "credential",
+        "name": "svc_sql_backup",
+        "content": "svc_sql_backup:Winter2026!",
+        "target_decoy": "dc-01",
+        "generator": {"model": "template"},
+        "credential": {"username": "svc_sql_backup", "secret": "Winter2026!", "domain": "corp.induslogistics.lab"},
+    }
 
 
 # ----------------------------------------------------------------- GeneratedArtefact
+
 
 def test_document_valid_and_hash(doc_data):
     a = GeneratedArtefact(**doc_data)
@@ -54,8 +65,17 @@ def test_real_domain_rejected(cred_data, domain):
     assert_invalid(GeneratedArtefact, {**cred_data, "credential": cred}, field="credential.domain")
 
 
-@pytest.mark.parametrize("domain,ok", [("corp.adapt.lab", True), ("a.local", True), ("x.test", True),
-                                       ("corp.example", True), ("google.com", False), ("x.lab.pk", False)])
+@pytest.mark.parametrize(
+    "domain,ok",
+    [
+        ("corp.adapt.lab", True),
+        ("a.local", True),
+        ("x.test", True),
+        ("corp.example", True),
+        ("google.com", False),
+        ("x.lab.pk", False),
+    ],
+)
 def test_is_reserved_domain(domain, ok):
     assert is_reserved_domain(domain) is ok
 
@@ -97,10 +117,16 @@ def test_artefact_immutable(doc_data):
 
 # ----------------------------------------------------------------- Alert
 
+
 @pytest.fixture
 def alert_data(sid):
-    return {"alert_type": "high_risk", "severity": "high", "title": "High risk session",
-            "message": "Kerberoasting against DC01", "session_id": sid}
+    return {
+        "alert_type": "high_risk",
+        "severity": "high",
+        "title": "High risk session",
+        "message": "Kerberoasting against DC01",
+        "session_id": sid,
+    }
 
 
 def test_alert_valid_and_acknowledge(alert_data):
@@ -111,7 +137,9 @@ def test_alert_valid_and_acknowledge(alert_data):
 
 def test_honeytoken_alert_severity(alert_data):
     Alert(**{**alert_data, "alert_type": "honeytoken_used", "severity": "critical"})
-    assert_invalid(Alert, {**alert_data, "alert_type": "honeytoken_used", "severity": "medium"}, contains="honeytoken_used")
+    assert_invalid(
+        Alert, {**alert_data, "alert_type": "honeytoken_used", "severity": "medium"}, contains="honeytoken_used"
+    )
 
 
 def test_alert_invalid(alert_data):

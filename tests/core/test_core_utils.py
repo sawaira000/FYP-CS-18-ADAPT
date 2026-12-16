@@ -47,14 +47,20 @@ def cfg_file(tmp_path):
 
 # ----------------------------------------------------------------- config
 
+
 def test_load_yaml_only(cfg_file):
     cfg = load_config(cfg_file, env={})
     assert cfg["api"]["port"] == 8000 and cfg["log_level"] == "INFO"
 
 
 def test_env_overrides_with_types(cfg_file):
-    env = {"ADAPT_API_PORT": "8001", "ADAPT_API__DEBUG": "true", "ADAPT_LOG_LEVEL": "DEBUG",
-           "ADAPT_UNRELATED": "x", "OTHER_API_PORT": "1"}
+    env = {
+        "ADAPT_API_PORT": "8001",
+        "ADAPT_API__DEBUG": "true",
+        "ADAPT_LOG_LEVEL": "DEBUG",
+        "ADAPT_UNRELATED": "x",
+        "OTHER_API_PORT": "1",
+    }
     cfg = load_config(cfg_file, env=env)
     assert cfg["api"]["port"] == 8001 and cfg["api"]["debug"] is True and cfg["log_level"] == "DEBUG"
     assert "unrelated" not in cfg
@@ -62,8 +68,9 @@ def test_env_overrides_with_types(cfg_file):
 
 def test_env_file_lower_priority(cfg_file, tmp_path):
     env_file = tmp_path / ".env"
-    env_file.write_text('# comment\nADAPT_API_PORT=9000\nexport ADAPT_API_HOST="0.0.0.0"\nnot a valid line\n',
-                        encoding="utf-8")
+    env_file.write_text(
+        '# comment\nADAPT_API_PORT=9000\nexport ADAPT_API_HOST="0.0.0.0"\nnot a valid line\n', encoding="utf-8"
+    )
     cfg = load_config(cfg_file, env={"ADAPT_API_PORT": "8100"}, env_file=env_file)
     assert cfg["api"]["port"] == 8100  # real environment wins
     assert cfg["api"]["host"] == "0.0.0.0"  # .env fills the gap
@@ -100,6 +107,7 @@ def test_empty_and_no_file(tmp_path):
 
 # ----------------------------------------------------------------- logging
 
+
 def test_text_logging():
     buf = io.StringIO()
     setup_logging("DEBUG", stream=buf)
@@ -130,6 +138,7 @@ def test_bad_log_level():
 
 
 # ----------------------------------------------------------------- integrity
+
 
 @pytest.fixture
 def model_dir(tmp_path):
