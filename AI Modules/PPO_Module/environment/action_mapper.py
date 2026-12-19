@@ -235,6 +235,7 @@ class DeceptionActionMapper:
             primary = node.services[0]
             new_port = "SSH" if primary.name == "HTTPS" else "HTTPS"
             primary.name = new_port
+            self.adapter.service_changed(decoy_id)
             # keep the credential leak pointing at the new port
             node.vulnerabilities["ScanDecoyShare"] = node.vulnerabilities[
                 "ScanDecoyShare"

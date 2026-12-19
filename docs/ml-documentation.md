@@ -39,8 +39,11 @@ helped, so the ceiling comes from the labels (one label per recording) and the m
 ## 2. PPO deception agent (`AI Modules/PPO_Module/`)
 - Stable-Baselines3 PPO, MLP policy, CPU. Obs: 12 floats [0,1]; actions: Discrete(6).
 - Env: CyberBattleSim, max 60 steps, 4 attacker profiles (random, credential_harvester, data_thief, lateral_mover).
-- Runs: `run_20261208_145027`, `run_20261208_155227` (300k timesteps, ~57 min). Configs in `models/metadata/`.
-- Evaluation vs. random/fixed baselines: `evaluation/evaluate.py` (not yet re-run on this PC).
+- Runs: `run_20261208_145027` (200k steps, 24 min, random attacker only), `run_20261208_155227` (300k steps, 57 min, 4 profiles). Configs in `models/metadata/`.
+- **M3b (2026-12-19):** active run `run_20261219_085600_seed3`, trained on attacker model v2 (memory, goals; ADR-021).
+  Beats random, fixed and setup playbook on 4 of 4 profiles; SC-4 met in simulation (up to 56 % of actions differ);
+  5–12 points below the attacker-blind `refresh_cycle` script. Previous run (v1): SC-4 not met, 8 %.
+  Details, tuning and limits: `docs/model-card-ppo.md`. Acceptance rules: ADR-020.
 
 ## 3. LLM generator (planned)
 | Model (Ollama, Q4) | Approx. size | Fit on 4 GB |

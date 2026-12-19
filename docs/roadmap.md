@@ -9,7 +9,7 @@
 | 1 | Proposal analysis → architecture + roadmap approval | Dec 2026 | ⏳ Plan delivered 2026-12-09, awaiting approval |
 | 2 | Environment setup (Python venv, WSL/CyberBattleSim, datasets) | Dec 2026 | Not started |
 | 3 | LightGBM: reproduce + reach ≥80 % accuracy | Dec 2026 | Below target (75.9 %) |
-| 4 | PPO: reproduce evaluation vs. baselines | Dec 2026 | Trained, not verified on this PC |
+| 4 | PPO: reproduce evaluation vs. baselines | Dec 2026 | M3 done 2026-12-19: beats baselines; SC-4 met in the simulator (M3b) |
 | 5 | LLM module (Ollama, quantized model) | Jan 2027 | Not started |
 | 6 | FastAPI backend (REST + WebSocket, auth) | Jan–Feb 2027 | Not started |
 | 7 | React dashboard | Feb 2027 | Not started |

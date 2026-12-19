@@ -90,3 +90,16 @@ def test_real_ppo_policy_output_converts():
     result = ADAPTPolicy(str(models[-1])).decide(obs, deterministic=True)
     d = DeceptionDecision.from_policy(result, obs, session_id=uuid.uuid4())
     assert d.action_id == result["action_id"] and d.action.value == result["action_name"]
+
+
+def test_active_ppo_policy_converts():
+    """The policy the backend serves (NumPy export) fits the contract on both systems."""
+    if not (PPO_DIR / "models" / "ACTIVE_RUN").exists():
+        pytest.skip("no active PPO run")
+    _append_path(PPO_DIR)
+    from agent.numpy_policy import load_active_policy
+
+    obs = [0.5] * len(OBSERVATION_FEATURES)
+    result = load_active_policy().decide(obs)
+    d = DeceptionDecision.from_policy(result, obs, session_id=uuid.uuid4())
+    assert d.action.value == result["action_name"] and d.model_version == result["model_version"]

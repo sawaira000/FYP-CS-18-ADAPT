@@ -2,7 +2,7 @@
 
 **Project:** ADAPT — Autonomous Dynamic AI-Driven Deception Platform for Proactive Attack Detection  
 **Module:** Proximal Policy Optimization (PPO) deception control agent  
-**Status:** Implemented, tested, fully trained (200k timesteps) and evaluated against two baselines
+**Status:** Trained and evaluated (M3, 2026-12-19): beats both baselines on 4 of 4 attackers; SC-4 met in the simulator (M3b). See `docs/model-card-ppo.md` in the repo root.
 
 ---
 
@@ -20,14 +20,18 @@ The simulation backend is Microsoft CyberBattleSim (Python 3.10, WSL Ubuntu). Ev
 PPO_Module/
 ├── agent/
 │   ├── ppo_agent.py         SB3 PPO wrapper (train / save / load / predict)
-│   ├── policy.py            Stable inference API for other ADAPT modules
+│   ├── policy.py            Inference with SB3 (WSL)
+│   ├── numpy_policy.py      Inference with NumPy only (backend, Windows)
+│   ├── export.py            Run folder → policy.npz, with parity check
 │   └── predict.py           CLI prediction entry point
 ├── environment/
 │   ├── adapt_env.py         Gymnasium environment (episode control)
 │   ├── adapt_scenario.py    CyberBattleSim ADAPT scenario (14 nodes)
 │   ├── cyberbattle_adapter.py  Simulator ownership + attacker driver
 │   ├── action_mapper.py     6 ADAPT actions → live simulation mutations
+│   ├── attacker_memory.py   Attacker model v2: memory, goals, loss of interest
 │   ├── observation_builder.py  12-feature flat observation
+│   ├── live_observation.py  Real log events → the same 12 features
 │   └── reward_function.py   Event-based configurable reward
 ├── training/
 │   ├── train.py             Full training pipeline
@@ -36,8 +40,9 @@ PPO_Module/
 ├── evaluation/
 │   ├── evaluate.py          PPO vs random vs fixed baseline
 │   ├── baseline.py          Baseline policy implementations
+│   ├── statistics.py        M3 acceptance tests (CIs, permutation test)
 │   └── metrics.py           Aggregation, CSV, JSON, plot
-├── tests/                   28 tests (all passing) + policy_probe.py
+├── tests/                   70 tests (all passing) + policy_probe.py
 ├── config/
 │   ├── ppo_config.yaml      PPO and environment configuration
 │   └── reward_config.yaml   Reward weight configuration
@@ -50,7 +55,7 @@ PPO_Module/
 │   ├── environment.md       Observation, action and reward tables
 │   ├── training.md          Training guide
 │   └── integration.md       Backend integration guide
-├── models/                  Saved models (gitignored)
+├── models/                  runs/<run>/, experiments/, ACTIVE_RUN
 ├── checkpoints/             Training checkpoints (gitignored)
 ├── logs/                    Training logs (gitignored)
 ├── results/                 Evaluation results (gitignored)
@@ -100,7 +105,7 @@ cd "/mnt/d/ADAPT-FYP-CS-18/FYP-CS-18-ADAPT/AI Modules/PPO_Module"
 ~/adapt-ppo-venv/bin/python -m pytest tests -q
 ```
 
-**Actual result (2026-12-10, M0):** 33 passed, 2 warnings (render_modes, check_env param) in ~3.4 s.
+**Actual result (2026-12-19, M3b):** 70 passed, 2 warnings (render_modes, check_env param).
 
 ---
 
@@ -127,8 +132,8 @@ bash scripts/train.sh
 bash scripts/train.sh --timesteps 100000
 ```
 
-Default: 200,000 timesteps (`config/ppo_config.yaml`), ~24 minutes on a
-4-core laptop CPU. CyberBattleSim's per-step INFO logging is silenced during
+Default: 300,000 timesteps (`config/ppo_config.yaml`), about 12 minutes on CPU (i5-12400).
+Output: a new `models/runs/<run>/` folder; existing models are never overwritten. CyberBattleSim's per-step INFO logging is silenced during
 training (it produced ~180k log lines and slowed training several times).
 
 ---
@@ -136,17 +141,13 @@ training (it produced ~180k log lines and slowed training several times).
 ## Evaluation
 
 ```bash
-bash scripts/evaluate.sh --model models/adapt_ppo_<run>.zip --episodes 30
+bash scripts/evaluate.sh --run models/runs/<run> --episodes 100
 ```
 
-Outputs CSV, JSON and a comparison plot in `results/` for PPO vs random vs fixed baseline.
+Writes CSV, JSON and a plot to a new `results/<name>/` folder and prints whether the M3 criteria hold.
+Current results: `docs/model-card-ppo.md` in the repo root. Raw numbers: `models/experiments/`.
 
-### Current results (run_20261208_145027, 200k steps, 30 episodes, seeds 1000–1029)
-
-Training: mean episode reward rose from ~73 (start) to ~118 (end).
-
-| Policy | Mean reward (± std) | Detections / episode | Decoy interaction rate | Invalid actions / episode |
-|---|---|---|---|---|
+---|---|---|---|---|
 | **PPO** | **119.9 ± 27.7** | **74.3** | **1.24** | 0.07 |
 | Fixed playbook | 86.6 ± 22.3 | 55.8 | 0.94 | 0.00 |
 | Random | 67.6 ± 25.1 | 52.6 | 0.89 | 15.9 |
@@ -197,19 +198,18 @@ rotation or fresh documents would pay off against. See *Limitations*.
 
 ## Integration with other ADAPT modules
 
-Inference needs only `stable-baselines3` (+ gymnasium/numpy); CyberBattleSim
-is **not** imported (`environment/actions.py` holds the action names, the
-`environment` and `agent` packages import lazily).
-The LightGBM module's `bridge.py` builds the observation from decoy logs
-and calls this policy.
+The backend uses the NumPy version; torch, SB3 and CyberBattleSim are not needed.
+`LightGBM_Module/bridge.py` wires both models together.
 
 ```python
-from agent.policy import ADAPTPolicy
+from agent.numpy_policy import load_active_policy
+from environment.live_observation import ControllerState, LiveSessionObserver
 
-policy = ADAPTPolicy("models/adapt_ppo_<run>.zip")
+policy = load_active_policy()                       # the run named in models/ACTIVE_RUN
+observer = LiveSessionObserver(total_nodes=14)      # one per attacker session
+observation = observer.observe(canonical_events, ControllerState(exposed_decoys=1, monitoring_level=1))
 decision = policy.decide(observation)
-# returns: {"action_id": 1, "action_name": "expose_new_decoy",
-#           "policy_probability": 0.85, "model_version": "1.0.0", ...}
+# {"action_id": 1, "action_name": "expose_new_decoy", "policy_probability": 0.87, "model_version": "run_...", ...}
 ```
 
 See `docs/integration.md` for feature mapping from LightGBM and FastAPI.
@@ -227,8 +227,9 @@ See `docs/integration.md` for feature mapping from LightGBM and FastAPI.
 
 ## Limitations
 
-- The attacker uses CyberBattleSim's random baseline (`sample_valid_action`), not an adaptive adversary. Because it has no behaviour profile, the policy cannot yet learn to react differently to different attacker behaviours (proposal success criterion: "modify the deception environment in response to at least two different attacker behavioural patterns"). Next step: scripted attacker profiles (e.g. credential harvester, AD enumerator, lateral mover) sampled per episode.
-- Sim-to-real gap: in deployment the observation comes from LightGBM features of real decoy logs, whose scale differs from the simulator's.
+- Attackers are four scripted profiles in a simulator, not real adversaries. A script that refreshes all decoy content
+  in turn still scores 5–12 points higher than the agent.
+- Live inputs are measured from logs and only approximate the simulator's values; not yet checked on real decoy logs.
 - Monitoring is an abstraction; no real SIEM or log correlation is implemented.
 - Lateral movement into decoy nodes requires the simulated attacker to discover the decoy credential through the native vulnerability chain, which is a stochastic process.
 

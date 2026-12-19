@@ -13,6 +13,8 @@ environment:
   attacker_steps_per_turn: 3      # native simulator steps per ADAPT step
   # One profile is drawn per episode (environment/cyberbattle_adapter.py)
   attacker_profiles: [random, credential_harvester, data_thief, lateral_mover]
+  attacker_model: v2              # v1 = memoryless (until M3), v2 = memory + goals (docs/m3b-plan.md)
+  lost_interest: 0.2              # v2: weight of decoys that have nothing new to offer
   action_size: 6
   observation_size: 12
 
@@ -27,14 +29,17 @@ environment:
 training:
   algorithm: PPO
   total_timesteps: 300000         # ~1 h CPU with attacker profiles
-  learning_rate: 0.0003
-  n_steps: 1024                   # larger rollout buffer for sparse rewards
+  learning_rate: 0.0006
+  n_envs: 8                       # parallel episodes (batch = n_envs x n_steps)
+  normalize_reward: true          # scale rewards during training only
+  n_steps: 256                    # per environment; more, smaller updates (M3b tuning)
   batch_size: 128
   n_epochs: 10
-  gamma: 0.995                    # high discount: deception payoffs are delayed
+  gamma: 0.9                      # M3b tuning: 0.95-0.99 were worse (docs/model-card-ppo.md)
   gae_lambda: 0.95
   clip_range: 0.2
-  ent_coef: 0.02                  # slightly higher: explore all 6 actions
+  ent_coef: 0.05                  # explore all 6 actions first ...
+  ent_coef_final: 0.002           # ... then settle (falls linearly)
   vf_coef: 0.5
   max_grad_norm: 0.5
   device: cpu

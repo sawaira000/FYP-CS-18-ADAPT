@@ -66,8 +66,33 @@ class SetupPlaybookPolicy:
         return 0                 # maintain
 
 
+class RefreshCyclePolicy:
+    """Strongest script that ignores the attacker: set up like the setup
+    playbook, then refresh credentials, documents and services in turn,
+    one refresh every `every` steps."""
+
+    name = "refresh_cycle"
+
+    def __init__(self, every: int = 2):
+        self.every = every
+        self._setup = SetupPlaybookPolicy()
+        self._waited = 0
+
+    def act(self, observation) -> int:
+        if observation[9] == 0:  # no decoy yet: a new episode
+            self._waited = 0
+        action = self._setup.act(observation)
+        if action != 0:
+            return action
+        self._waited += 1
+        if self._waited % self.every:
+            return 0
+        return (2, 3, 4)[(self._waited // self.every) % 3]
+
+
 BASELINE_POLICIES = {
     "random": RandomPolicy,
     "fixed": FixedBaselinePolicy,
     "setup_playbook": SetupPlaybookPolicy,
+    "refresh_cycle": RefreshCyclePolicy,
 }

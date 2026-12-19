@@ -31,3 +31,14 @@ Resolution notes (2026-12-10, Module M0):
   ≈ 10.8 GB of Git LFS cache). Git therefore fell through to the FYP repo, which looked like a wrong remote. No risk:
   `Datasets/` is git-ignored. Optional clean-up: delete that `.git` folder to free ≈ 10.8 GB (needs approval).
 - **New KI-14 (Low):** VC++ 2015–2022 Redistributable is required for LightGBM on Windows (`vcomp140.dll`) — documented in `setup.md`.
+
+Added 2026-12-19 (Module M3):
+- **KI-15 (resolved in simulation, M3b) — SC-4 not met:** was 8 %; with attacker model v2 up to 56 % (10 % needed).
+  Evidence from the real lab is still missing (M10).
+- **KI-16 (Medium, open) — live PPO inputs unproven:** the adapter is tested on scripted events only. Check it on real
+  decoy logs in M7/M10.
+- **KI-17 (fixed) — training was not reproducible:** only the first episode of a run was seeded. Two runs with the same
+  seed now give identical weights.
+- **KI-18 (fixed) — `--resume` never found a checkpoint:** it looked for another file name than training writes.
+- **KI-19 (Medium, open) — a simple script scores higher than the agent:** refreshing all decoy content in turn beats the
+  PPO agent by 5–12 points on every attacker. Frequent changes are cheap in the simulator. Compare both in M10.

@@ -50,3 +50,18 @@ class ADAPTTrainingLogger(BaseCallback):
     def _on_training_end(self) -> None:
         if self._file:
             self._file.close()
+
+
+class EntropySchedule(BaseCallback):
+    """Lower the entropy bonus linearly: explore all actions first, then settle."""
+
+    def __init__(self, start: float, end: float, total_timesteps: int):
+        super().__init__()
+        self.start, self.end, self.total = start, end, total_timesteps
+
+    def _on_rollout_start(self) -> None:
+        progress = min(self.num_timesteps / self.total, 1.0)
+        self.model.ent_coef = self.start + (self.end - self.start) * progress
+
+    def _on_step(self) -> bool:
+        return True

@@ -50,3 +50,21 @@ def test_no_silent_overwrite(tmp_path, smoke_setup):
     second = manager.save_final(smoke_setup.model, "adapt_ppo")
     assert first != second
     assert first.exists() and second.exists()
+
+
+def test_resume_finds_sb3_checkpoints(tmp_path):
+    """train.py writes SB3's names; --resume used to look for another pattern."""
+    for name in ("ppo_adapt_20480_steps.zip", "ppo_adapt_102400_steps.zip", "ppo_adapt_40960_steps.zip"):
+        (tmp_path / name).touch()
+    assert CheckpointManager.latest_checkpoint(tmp_path).name == "ppo_adapt_102400_steps.zip"
+
+
+def test_config_overrides():
+    from training.train import apply_overrides
+
+    config = {"training": {"gamma": 0.9}}
+    apply_overrides(config, ["training.gamma=0.95"])
+    assert config["training"]["gamma"] == 0.95
+    for bad in ("training.gama=1", "training.gamma", "x.y=1"):
+        with pytest.raises(ValueError):
+            apply_overrides(config, [bad])

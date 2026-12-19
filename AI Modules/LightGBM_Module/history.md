@@ -15,6 +15,12 @@
 - [ ] Accuracy target not met: needs better labels / benign class (lab logs, M6/M7).
 
 ## Log
+
+### 2026-12-19 12:58 — M3: bridge reworked (Claude)
+`bridge.py` now feeds PPO from canonical events with per-session totals (`session_id`, `end_session()`), uses the agent
+named in `PPO_Module/models/ACTIVE_RUN` through NumPy, and runs on Windows without torch. New `tests/test_bridge.py`.
+Tests 20/20. No model changed. Details: root `history.md`, ADR-020.
+
 ### 2026-12-16 18:15 — M2: adapt5, hold-out protocol, versioned runs (Claude)
 Window cache rebuilt (1,170 sessions / 2,782 windows, 268 s, 3 workers). Experiments E0–E5 in `models/experiments/`;
 final run `models/runs/20261216_180813_adapt5/` (held-out acc 0.553, macro-F1 0.438; targets not met).

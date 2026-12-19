@@ -74,3 +74,27 @@ Format: `ADR-NNN — Title` · Date · Status (Proposed / Accepted / Superseded)
 - **Consequences:** numbers are not directly comparable with the 2026-12-08 report (different classes and
   protocol); E0 reproduces the old setup for the comparison. The PPO observation uses only the discovery /
   credential / lateral probabilities, so it is unaffected.
+
+## ADR-020 — PPO: strict acceptance test, live observation adapter, NumPy serving (Module M3)
+- **Date:** 2026-12-19 · **Status:** Accepted (user approved the M3 plan)
+- **Acceptance:** the episode is the unit of analysis, not the step. SC-4 needs an episode-level permutation test
+  (p < 0.05, corrected for the 6 profile pairs) **and** at least 10 % of actions different. χ² on single steps was
+  rejected: steps are not independent, so even a 1 % difference looked significant. Development seeds start at 50000;
+  test seeds are used only after the agent is chosen.
+- **Observation:** live inputs are built from canonical events with the simulator's own `build_observation()`.
+  LightGBM probabilities are no longer mixed in, because the simulator has nothing equivalent. The classification
+  still drives risk and alerts. `features_to_ppo_observation()` stays for existing callers but the bridge ignores it.
+- **Serving:** the policy is exported to `policy.npz` and run with NumPy, so Windows needs no torch. Files are
+  SHA-256 checked. `models/ACTIVE_RUN` names the agent; "newest file" is gone.
+- **Consequences:** `ADAPTBridge.run()` needs a `session_id`, and `end_session()` must be called when a session closes.
+  Passing SC-4 was reported as not met although one smaller test passed (see `docs/model-card-ppo.md`).
+
+## ADR-021 — Simulated attackers with memory and goals (attacker model v2, M3b)
+- **Date:** 2026-12-19 · **Status:** Accepted (supervisor agreed as reported by the user; user approved the plan)
+- **Decision:** attackers no longer repeat the same decoy contact, each has one kind of lure it wants, and it turns away
+  from decoys with nothing new. The matching deception action makes lures fresh again. Reward, actions, inputs and network
+  are unchanged. `environment.attacker_model: v1 | v2`; v1 stays the code default and reproduces old results exactly.
+- **Safeguards:** rules, numbers, pre-training limits and the selection rule were written down before the results they
+  judge; SC-4 limits unchanged; one final test with 500 episodes per attacker; sensitivity tested.
+- **Added baseline:** `refresh_cycle`, a script that ignores the attacker. It scores 5–12 points above the agent.
+- **Consequences:** v1 and v2 scores are not comparable. SC-4 is met in simulation only.

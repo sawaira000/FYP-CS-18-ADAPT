@@ -41,6 +41,7 @@ class ADAPTPPOAgent:
         max_episode_steps: int = 60,
         attacker_steps_per_turn: int = 3,
         reward_weights: Optional[dict] = None,
+        verbose: int = 1,
     ):
         self.seed = seed
         self.env = env or ADAPTDeceptionEnv(
@@ -63,7 +64,7 @@ class ADAPTPPOAgent:
             ent_coef=ent_coef,
             vf_coef=vf_coef,
             max_grad_norm=max_grad_norm,
-            verbose=1,
+            verbose=verbose,
             device=device,
             seed=seed,
         )

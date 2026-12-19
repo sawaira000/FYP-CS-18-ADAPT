@@ -51,7 +51,7 @@ Status: **Proposed** (2026-12-09). Based on proposal §4.4 / Fig. 1 plus the rec
 2. **Normalizer** converts to `CanonicalEvent{ts, source, host, src_ip, account, event_type, event_id?, resource, command?, outcome, raw_ref}`.
 3. **Sessionizer** groups by (src_ip, account) with inactivity timeout (default 15 min) → `Session`.
 4. Every window (default 60 s, matching the trained model) → **LightGBM** → `{phase, probs, confidence, risk}`.
-5. **Observation adapter** → 12-d vector (8 attacker features + 4 controller features) in [0,1].
+5. **Observation adapter** (`LiveSessionObserver`, per-session totals) → 12-d vector (8 attacker + 4 controller features) in [0,1].
 6. **PPO policy** → action 0–5 (+ probabilities). Guardrails: cool-down, rate limit, mode (adaptive / static / approval).
 7. **Executor** applies the action in the lab; if content is needed, **LLM generator** creates it asynchronously;
    every artefact is stored in the **honeytoken registry**.
@@ -59,8 +59,8 @@ Status: **Proposed** (2026-12-09). Based on proposal §4.4 / Fig. 1 plus the rec
 
 ## 4. Key interfaces (to be specified in Module 1)
 - `CanonicalEvent`, `Session`, `Classification`, `DeceptionDecision`, `GeneratedArtefact`, `Alert`, `OrgProfile` (Pydantic).
-- Existing: `ADAPTPredictor.predict_events()` (LightGBM), `ADAPTPolicy.decide(observation)` (PPO),
-  `ADAPTBridge.run(events, previous_action, exposed_decoys, monitoring_level)`.
+- Existing: `ADAPTPredictor.predict_events()` (LightGBM), `NumpyPolicy.decide(observation)` (PPO),
+  `ADAPTBridge.run(events, session_id=..., previous_action, exposed_decoys, monitoring_level)`.
 - Action IDs (fixed): 0 maintain, 1 expose_new_decoy, 2 rotate_fake_credentials, 3 update_fake_documents,
   4 change_decoy_service, 5 increase_monitoring.
 

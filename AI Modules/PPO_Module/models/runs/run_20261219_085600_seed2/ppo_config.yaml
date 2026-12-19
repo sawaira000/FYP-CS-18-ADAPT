@@ -1,0 +1,47 @@
+project:
+  name: ADAPT
+  module: PPO
+  version: 1.0.0
+  seed: 2
+environment:
+  max_steps: 60
+  attacker_steps_per_turn: 3
+  attacker_profiles:
+  - random
+  - credential_harvester
+  - data_thief
+  - lateral_mover
+  attacker_model: v2
+  lost_interest: 0.2
+  action_size: 6
+  observation_size: 12
+  actions:
+    0: maintain_deception
+    1: expose_new_decoy
+    2: rotate_fake_credentials
+    3: update_fake_documents
+    4: change_decoy_service
+    5: increase_monitoring
+training:
+  algorithm: PPO
+  total_timesteps: 300000
+  learning_rate: 0.0006
+  n_envs: 8
+  normalize_reward: true
+  n_steps: 256
+  batch_size: 128
+  n_epochs: 10
+  gamma: 0.9
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.05
+  ent_coef_final: 0.002
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  device: cpu
+  checkpoint_freq: 20480
+smoke:
+  total_timesteps: 2048
+evaluation:
+  episodes: 30
+  seed: 1000

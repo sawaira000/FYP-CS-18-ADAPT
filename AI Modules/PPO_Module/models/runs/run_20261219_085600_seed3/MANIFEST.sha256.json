@@ -1,0 +1,8 @@
+{
+  "algorithm": "sha256",
+  "created": "2026-12-19T09:26:01.031546+00:00",
+  "files": {
+    "adapt_ppo.zip": "7916929a296219123d88defdce00465682cbb2d74e1d73ffcf255b085660de0b",
+    "policy.npz": "c435c09b73dad1246b1130b9404e3bf2bf0b521af19fa1406c48b214f0b371eb"
+  }
+}

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -80,10 +80,10 @@ class CheckpointManager:
         directory = Path(checkpoint_dir)
         if not directory.exists():
             return None
-        candidates = sorted(
-            directory.glob("checkpoint_*.zip"),
-            key=lambda p: int(p.stem.split("_")[-1]),
-        )
+        # "checkpoint_<step>" (this class) and "ppo_adapt_<step>_steps"
+        # (SB3 CheckpointCallback, used by training/train.py)
+        found = [(re.search(r"_(\d+)(?:_steps)?$", p.stem), p) for p in directory.glob("*.zip")]
+        candidates = [p for _, p in sorted((int(m.group(1)), p) for m, p in found if m)]
         return candidates[-1] if candidates else None
 
     def restore_checkpoint(self, agent, checkpoint: Path) -> None:

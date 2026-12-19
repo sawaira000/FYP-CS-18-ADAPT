@@ -78,3 +78,20 @@ def test_gymnasium_compatibility():
     )
     check_env(environment, warn=True)
     environment.close()
+
+
+def test_later_episodes_are_reproducible():
+    """Only the first reset is seeded by SB3; the following ones must still repeat."""
+    def play():
+        env = ADAPTDeceptionEnv(max_steps=5, attacker_profiles=["random", "data_thief"])
+        env.reset(seed=3)
+        out = []
+        for _ in range(3):
+            _, info = env.reset()
+            out.append((info["attacker_profile"], [round(env.step(1)[1], 6) for _ in range(5)]))
+        env.close()
+        return out
+
+    first = play()
+    assert first == play()
+    assert first[0] != first[1] or first[1] != first[2]

@@ -1,0 +1,659 @@
+{
+  "episodes_per_profile": 100,
+  "attacker_profiles": [
+    "random",
+    "credential_harvester",
+    "data_thief",
+    "lateral_mover"
+  ],
+  "first_seed": 900000,
+  "observation_features": [
+    "attacker_activity",
+    "discovery_activity",
+    "credential_access",
+    "lateral_movement",
+    "decoy_interaction",
+    "information_gain",
+    "detection",
+    "previous_action",
+    "attacker_progression",
+    "deception_configuration",
+    "monitoring_level",
+    "last_action_success"
+  ],
+  "action_names": {
+    "0": "maintain_deception",
+    "1": "expose_new_decoy",
+    "2": "rotate_fake_credentials",
+    "3": "update_fake_documents",
+    "4": "change_decoy_service",
+    "5": "increase_monitoring"
+  },
+  "acceptance": {
+    "run_20261219_072959_seed1": {
+      "reward": {
+        "random": {
+          "mean": 149.69833499999996,
+          "low": 141.20469004340657,
+          "high": 158.19197995659334
+        },
+        "credential_harvester": {
+          "mean": 230.849667,
+          "low": 219.78079188569322,
+          "high": 241.9185421143068
+        },
+        "data_thief": {
+          "mean": 106.57733,
+          "low": 100.27574052865405,
+          "high": 112.87891947134595
+        },
+        "lateral_mover": {
+          "mean": 220.223498,
+          "low": 208.5133878002599,
+          "high": 231.93360819974012
+        }
+      },
+      "against": {
+        "random": {
+          "random": {
+            "difference": {
+              "mean": 62.721838,
+              "low": 52.91514326755674,
+              "high": 72.52853273244325
+            },
+            "clearly_better": true
+          },
+          "credential_harvester": {
+            "difference": {
+              "mean": 97.95399999999998,
+              "low": 81.43116834864828,
+              "high": 114.47683165135167
+            },
+            "clearly_better": true
+          },
+          "data_thief": {
+            "difference": {
+              "mean": 44.421167,
+              "low": 36.91547989446975,
+              "high": 51.926854105530246
+            },
+            "clearly_better": true
+          },
+          "lateral_mover": {
+            "difference": {
+              "mean": 95.91049699999999,
+              "low": 79.13642626945719,
+              "high": 112.6845677305428
+            },
+            "clearly_better": true
+          }
+        },
+        "fixed": {
+          "random": {
+            "difference": {
+              "mean": 30.782335,
+              "low": 24.143930496278912,
+              "high": 37.42073950372109
+            },
+            "clearly_better": true
+          },
+          "credential_harvester": {
+            "difference": {
+              "mean": 29.541000000000004,
+              "low": 19.716851577891436,
+              "high": 39.365148422108575
+            },
+            "clearly_better": true
+          },
+          "data_thief": {
+            "difference": {
+              "mean": 29.199494000000005,
+              "low": 23.44529968660197,
+              "high": 34.95368831339804
+            },
+            "clearly_better": true
+          },
+          "lateral_mover": {
+            "difference": {
+              "mean": 23.870835000000003,
+              "low": 12.389922784567348,
+              "high": 35.35174721543266
+            },
+            "clearly_better": true
+          }
+        },
+        "setup_playbook": {
+          "random": {
+            "difference": {
+              "mean": -2.7054969999999985,
+              "low": -7.332034814025017,
+              "high": 1.9210408140250204
+            },
+            "clearly_better": false
+          },
+          "credential_harvester": {
+            "difference": {
+              "mean": -2.0683340000000006,
+              "low": -10.650222642097624,
+              "high": 6.513554642097624
+            },
+            "clearly_better": false
+          },
+          "data_thief": {
+            "difference": {
+              "mean": -0.700668,
+              "low": -4.882865980954709,
+              "high": 3.481529980954709
+            },
+            "clearly_better": false
+          },
+          "lateral_mover": {
+            "difference": {
+              "mean": -3.307334000000001,
+              "low": -11.198850686891134,
+              "high": 4.584182686891132
+            },
+            "clearly_better": false
+          }
+        }
+      },
+      "profiles_beating_baselines": [
+        "random",
+        "credential_harvester",
+        "data_thief",
+        "lateral_mover"
+      ],
+      "reward_criterion": true,
+      "action_mix": {
+        "random vs credential_harvester": {
+          "difference": 0.08200000000000024,
+          "p_value": 0.0001999600079984003,
+          "differs": false
+        },
+        "random vs data_thief": {
+          "difference": 0.007333333333333244,
+          "p_value": 0.0001999600079984003,
+          "differs": false
+        },
+        "random vs lateral_mover": {
+          "difference": 0.12183333333333372,
+          "p_value": 0.0001999600079984003,
+          "differs": true
+        },
+        "credential_harvester vs data_thief": {
+          "difference": 0.08933333333333349,
+          "p_value": 0.0001999600079984003,
+          "differs": false
+        },
+        "credential_harvester vs lateral_mover": {
+          "difference": 0.04466666666666681,
+          "p_value": 0.08498300339932013,
+          "differs": false
+        },
+        "data_thief vs lateral_mover": {
+          "difference": 0.12916666666666698,
+          "p_value": 0.0001999600079984003,
+          "differs": true
+        }
+      },
+      "sc4_criterion": true,
+      "passed": true,
+      "latency": {
+        "median_ms": 0.247,
+        "p95_ms": 0.52
+      }
+    }
+  },
+  "summaries": {
+    "run_20261219_072959_seed1": {
+      "episodes": 400,
+      "mean_episode_reward": 176.8372075,
+      "std_episode_reward": 70.38134104146066,
+      "min_episode_reward": 53.4667,
+      "max_episode_reward": 357.9,
+      "mean_episode_length": 60.0,
+      "mean_decoy_interaction_rate": 1.33883425,
+      "total_detections": 32554,
+      "episodes_with_detection": 400,
+      "mean_information_gain": 10.5375,
+      "total_invalid_actions": 94,
+      "mean_attacker_owned_nodes": 1.98,
+      "action_distribution": {
+        "0": 20209,
+        "1": 1623,
+        "2": 1064,
+        "3": 0,
+        "4": 0,
+        "5": 1104
+      }
+    },
+    "random": {
+      "episodes": 400,
+      "mean_episode_reward": 101.585332,
+      "std_episode_reward": 66.22459565927056,
+      "min_episode_reward": -19.65,
+      "max_episode_reward": 288.3167,
+      "mean_episode_length": 60.0,
+      "mean_decoy_interaction_rate": 0.9623734999999999,
+      "total_detections": 22813,
+      "episodes_with_detection": 400,
+      "mean_information_gain": 12.43,
+      "total_invalid_actions": 6612,
+      "mean_attacker_owned_nodes": 1.6275,
+      "action_distribution": {
+        "0": 4076,
+        "1": 4236,
+        "2": 3952,
+        "3": 3960,
+        "4": 3704,
+        "5": 4072
+      }
+    },
+    "fixed": {
+      "episodes": 400,
+      "mean_episode_reward": 148.48879150000002,
+      "std_episode_reward": 69.08035284393442,
+      "min_episode_reward": 44.0833,
+      "max_episode_reward": 316.5333,
+      "mean_episode_length": 60.0,
+      "mean_decoy_interaction_rate": 1.1069167500000001,
+      "total_detections": 26472,
+      "episodes_with_detection": 400,
+      "mean_information_gain": 9.8575,
+      "total_invalid_actions": 0,
+      "mean_attacker_owned_nodes": 1.4775,
+      "action_distribution": {
+        "0": 20383,
+        "1": 1200,
+        "2": 1217,
+        "3": 0,
+        "4": 0,
+        "5": 1200
+      }
+    },
+    "setup_playbook": {
+      "episodes": 400,
+      "mean_episode_reward": 179.03266575,
+      "std_episode_reward": 69.28010865396432,
+      "min_episode_reward": 54.1167,
+      "max_episode_reward": 313.7667,
+      "mean_episode_length": 60.0,
+      "mean_decoy_interaction_rate": 1.37974975,
+      "total_detections": 33010,
+      "episodes_with_detection": 400,
+      "mean_information_gain": 10.57,
+      "total_invalid_actions": 0,
+      "mean_attacker_owned_nodes": 2.015,
+      "action_distribution": {
+        "0": 21200,
+        "1": 1600,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1200
+      }
+    }
+  },
+  "per_profile": {
+    "run_20261219_072959_seed1": {
+      "random": {
+        "episodes": 100,
+        "mean_episode_reward": 149.69833499999996,
+        "std_episode_reward": 42.59146170048728,
+        "min_episode_reward": 65.6333,
+        "max_episode_reward": 234.2333,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.2508340000000002,
+        "total_detections": 7560,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 9.0,
+        "total_invalid_actions": 7,
+        "mean_attacker_owned_nodes": 1.72,
+        "action_distribution": {
+          "0": 5347,
+          "1": 407,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 246
+        }
+      },
+      "credential_harvester": {
+        "episodes": 100,
+        "mean_episode_reward": 230.849667,
+        "std_episode_reward": 55.504977298646025,
+        "min_episode_reward": 80.2333,
+        "max_episode_reward": 357.9,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.6443370000000002,
+        "total_detections": 10027,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 8.08,
+        "total_invalid_actions": 60,
+        "mean_attacker_owned_nodes": 2.53,
+        "action_distribution": {
+          "0": 4855,
+          "1": 407,
+          "2": 398,
+          "3": 0,
+          "4": 0,
+          "5": 340
+        }
+      },
+      "data_thief": {
+        "episodes": 100,
+        "mean_episode_reward": 106.57733,
+        "std_episode_reward": 31.599379064305992,
+        "min_episode_reward": 53.4667,
+        "max_episode_reward": 201.7833,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 0.9306650000000001,
+        "total_detections": 5583,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 19.14,
+        "total_invalid_actions": 2,
+        "mean_attacker_owned_nodes": 1.37,
+        "action_distribution": {
+          "0": 5391,
+          "1": 402,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 207
+        }
+      },
+      "lateral_mover": {
+        "episodes": 100,
+        "mean_episode_reward": 220.223498,
+        "std_episode_reward": 58.7204566036811,
+        "min_episode_reward": 92.4667,
+        "max_episode_reward": 343.5833,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.529501,
+        "total_detections": 9384,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 5.93,
+        "total_invalid_actions": 25,
+        "mean_attacker_owned_nodes": 2.3,
+        "action_distribution": {
+          "0": 4616,
+          "1": 407,
+          "2": 666,
+          "3": 0,
+          "4": 0,
+          "5": 311
+        }
+      }
+    },
+    "random": {
+      "random": {
+        "episodes": 100,
+        "mean_episode_reward": 86.97649700000002,
+        "std_episode_reward": 41.5846202548862,
+        "min_episode_reward": -14.9667,
+        "max_episode_reward": 208.0333,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 0.9389960000000002,
+        "total_detections": 5539,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 10.39,
+        "total_invalid_actions": 1653,
+        "mean_attacker_owned_nodes": 1.39,
+        "action_distribution": {
+          "0": 1019,
+          "1": 1059,
+          "2": 988,
+          "3": 990,
+          "4": 926,
+          "5": 1018
+        }
+      },
+      "credential_harvester": {
+        "episodes": 100,
+        "mean_episode_reward": 132.895667,
+        "std_episode_reward": 76.97975929527976,
+        "min_episode_reward": -18.5333,
+        "max_episode_reward": 284.4167,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.1193359999999999,
+        "total_detections": 6654,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 9.6,
+        "total_invalid_actions": 1653,
+        "mean_attacker_owned_nodes": 2.05,
+        "action_distribution": {
+          "0": 1019,
+          "1": 1059,
+          "2": 988,
+          "3": 990,
+          "4": 926,
+          "5": 1018
+        }
+      },
+      "data_thief": {
+        "episodes": 100,
+        "mean_episode_reward": 62.15616300000001,
+        "std_episode_reward": 26.891219501010564,
+        "min_episode_reward": -12.1,
+        "max_episode_reward": 163.5667,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 0.7374980000000001,
+        "total_detections": 4309,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 24.27,
+        "total_invalid_actions": 1653,
+        "mean_attacker_owned_nodes": 1.18,
+        "action_distribution": {
+          "0": 1019,
+          "1": 1059,
+          "2": 988,
+          "3": 990,
+          "4": 926,
+          "5": 1018
+        }
+      },
+      "lateral_mover": {
+        "episodes": 100,
+        "mean_episode_reward": 124.31300099999999,
+        "std_episode_reward": 76.80836652154568,
+        "min_episode_reward": -19.65,
+        "max_episode_reward": 288.3167,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.053664,
+        "total_detections": 6311,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 5.46,
+        "total_invalid_actions": 1653,
+        "mean_attacker_owned_nodes": 1.89,
+        "action_distribution": {
+          "0": 1019,
+          "1": 1059,
+          "2": 988,
+          "3": 990,
+          "4": 926,
+          "5": 1018
+        }
+      }
+    },
+    "fixed": {
+      "random": {
+        "episodes": 100,
+        "mean_episode_reward": 118.916,
+        "std_episode_reward": 38.01978788298799,
+        "min_episode_reward": 47.9833,
+        "max_episode_reward": 224.4167,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.003001,
+        "total_detections": 5923,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 7.92,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.31,
+        "action_distribution": {
+          "0": 5143,
+          "1": 300,
+          "2": 257,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "credential_harvester": {
+        "episodes": 100,
+        "mean_episode_reward": 201.30866699999999,
+        "std_episode_reward": 55.314603927447685,
+        "min_episode_reward": 65.6,
+        "max_episode_reward": 316.5333,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.371165,
+        "total_detections": 8250,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 10.08,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.81,
+        "action_distribution": {
+          "0": 4745,
+          "1": 300,
+          "2": 655,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "data_thief": {
+        "episodes": 100,
+        "mean_episode_reward": 77.377836,
+        "std_episode_reward": 19.291173014622622,
+        "min_episode_reward": 44.0833,
+        "max_episode_reward": 149.95,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 0.728666,
+        "total_detections": 4262,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 16.21,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.13,
+        "action_distribution": {
+          "0": 5276,
+          "1": 300,
+          "2": 124,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "lateral_mover": {
+        "episodes": 100,
+        "mean_episode_reward": 196.352663,
+        "std_episode_reward": 56.55805981062762,
+        "min_episode_reward": 55.2333,
+        "max_episode_reward": 309.25,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.3248350000000002,
+        "total_detections": 8037,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 5.22,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.66,
+        "action_distribution": {
+          "0": 5219,
+          "1": 300,
+          "2": 181,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      }
+    },
+    "setup_playbook": {
+      "random": {
+        "episodes": 100,
+        "mean_episode_reward": 152.403832,
+        "std_episode_reward": 40.506488472628384,
+        "min_episode_reward": 66.6,
+        "max_episode_reward": 234.4333,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.2933320000000004,
+        "total_detections": 7698,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 9.35,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.83,
+        "action_distribution": {
+          "0": 5300,
+          "1": 400,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "credential_harvester": {
+        "episodes": 100,
+        "mean_episode_reward": 232.91800099999998,
+        "std_episode_reward": 51.961550435856886,
+        "min_episode_reward": 82.6167,
+        "max_episode_reward": 313.7667,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.6883340000000002,
+        "total_detections": 10121,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 7.7,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 2.54,
+        "action_distribution": {
+          "0": 5300,
+          "1": 400,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "data_thief": {
+        "episodes": 100,
+        "mean_episode_reward": 107.27799799999998,
+        "std_episode_reward": 30.278368329763016,
+        "min_episode_reward": 54.1167,
+        "max_episode_reward": 199.3833,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 0.9591650000000002,
+        "total_detections": 5627,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 19.34,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 1.39,
+        "action_distribution": {
+          "0": 5300,
+          "1": 400,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      },
+      "lateral_mover": {
+        "episodes": 100,
+        "mean_episode_reward": 223.530832,
+        "std_episode_reward": 56.56706298024299,
+        "min_episode_reward": 63.8667,
+        "max_episode_reward": 308.0,
+        "mean_episode_length": 60.0,
+        "mean_decoy_interaction_rate": 1.578168,
+        "total_detections": 9564,
+        "episodes_with_detection": 100,
+        "mean_information_gain": 5.89,
+        "total_invalid_actions": 0,
+        "mean_attacker_owned_nodes": 2.3,
+        "action_distribution": {
+          "0": 5300,
+          "1": 400,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 300
+        }
+      }
+    }
+  }
+}

@@ -4,14 +4,14 @@ Dec 16, 2026 · @Habib Ur Rehman
 
 ## Summary
 
-No AI model has met its acceptance target yet. The LightGBM classifier scores **55.3 % accuracy** on a held-out test, against the **80 %** target (SC-3). The PPO agent is trained but not yet evaluated against baselines. The LLM generator has not been started.
+The PPO agent now meets its targets in the simulator; the LightGBM model does not. The LightGBM classifier scores **55.3 % accuracy** on a held-out test, against the **80 %** target (SC-3). The PPO agent (M3, 2026-12-19) beats both baselines and adapts to the attacker (SC-4), but a simple refresh-everything script still scores slightly higher. The LLM generator has not been started.
 
 | Model | Requirement | Target | Achieved | Status |
 | --- | --- | --- | --- | --- |
 | LightGBM behavioural classifier | SC-3, FR-08 | Accuracy ≥ 0.80, macro-F1 ≥ 0.65, no class recall < 0.50 | Accuracy 0.553, macro-F1 0.438 (held-out test, 5 classes) | Not met |
 | LightGBM inference latency | B9 | ≤ 50 ms per window | Median < 50 ms (tested) | Met |
-| PPO deception agent | SC-4, FR-09 | Beats random and fixed baselines (non-overlapping 95 % CI) on ≥ 2 attacker profiles; actions differ between ≥ 2 profiles | Two 300k-step runs trained (2026-12-08); evaluation not yet run | Not measured |
-| PPO decision latency | B9 | ≤ 20 ms (p95) | Not measured | Not measured |
+| PPO deception agent | SC-4, FR-09 | Beats random and fixed baselines (non-overlapping 95 % CI) on ≥ 2 attacker profiles; actions differ between ≥ 2 profiles | Beats both baselines on 4 of 4 profiles; up to 56 % of actions differ between profiles (10 % needed) | Met (simulator) |
+| PPO decision latency | B9 | ≤ 20 ms (p95) | 0.5 ms | Met |
 | LLM generator (Llama 3 8B) | SC-5, FR-10 | ≥ 95 % schema-valid outputs; mean relevance ≥ 4/5 | Module M4 not started | Not started |
 
 The earlier 75.9 % LightGBM figure was not a real result. It came from 4 classes where one class held 71 % of the windows, there was no separate test set, and a log-collector name gave away the dataset.
@@ -27,7 +27,7 @@ The proposal sets 8 success criteria (SC-1 to SC-8). SC-3, SC-4 and SC-5 are the
 | SC-1 | ≥ 3 categories of deceptive resources deployed (servers, accounts/credentials, documents/shares) | Lab inventory test (M6) | Not started |
 | SC-2 | Monitoring records 100 % of interactions with decoys in controlled scenarios | Ground-truth scenario log vs. captured logs (M7, M10) | Not started |
 | SC-3 | LightGBM ≥ 80 % classification accuracy | Held-out public test split, sessions never seen in training (M2) | Not met: 55.3 % |
-| SC-4 | PPO adapts the environment to ≥ 2 different attacker behaviours | Action distribution per attacker profile differs (χ² p < 0.05) (M3) | Not measured |
+| SC-4 | PPO adapts the environment to ≥ 2 different attacker behaviours | Action mix differs between profiles: episode-level p < 0.05 and ≥ 10 % of actions (M3, ADR-020, ADR-021) | Met in the simulator: up to 56 %; lab evidence open (M10) |
 | SC-5 | Llama 3 generates relevant content from the org profile and attacker interest | Team relevance rating ≥ 4/5 on 20 samples (M4) | Not started |
 | SC-6 | Dashboard shows sessions, alerts, resources, classifications, risk and actions live | Live demo (M9) | Not started |
 | SC-7 | ADAPT vs. static deception: differences in engagement and intelligence collected | ≥ 5 runs each; dwell time, decoys touched, TTPs seen, honeytoken uses (M10) | Not started |
@@ -88,21 +88,23 @@ Overall: accuracy 0.553, macro-F1 0.438, balanced accuracy 0.430, session accura
 
 ## PPO deception agent
 
-The PPO agent is trained, but no evaluation against baselines has been run, so SC-4 has no evidence yet. That evaluation is Module M3.
+The agent beats the random and fixed baselines against all 4 attacker profiles (500 episodes each) and changes up to 56 % of its actions between attackers, so SC-4 is met in the simulator.
 
 - **What it does:** picks one of 6 deception actions (maintain, expose a new decoy, rotate fake credentials, update fake documents, change a decoy service, increase monitoring) from a 12-value observation.
-- **Training:** Stable-Baselines3 PPO on CyberBattleSim, CPU only. Two runs of 300,000 steps each (2026-12-08, about 57 minutes each), against 4 attacker profiles: random, credential harvester, data thief, lateral mover.
-- **Reward:** weighted attacker engagement and information gain, minus penalties for unnecessary actions.
-- **Verified so far:** the environment and agent tests pass (33/33, M0), and the shared action list and observation order match `adapt_core` (M1 cross-check).
-- **Still to measure:** mean reward against random and fixed baselines over ≥ 10 seeds per profile; whether the action mix differs between profiles; decision time (target ≤ 20 ms).
+- **Simulator change:** the first agent changed only 8 % of its actions, because old decoys kept paying and waiting was enough. The simulated attackers now remember what they took, have a goal and lose interest (ADR-021). Reward and pass rules are unchanged.
+- **It adapts sensibly:** most document updates against the data thief, most service changes against the lateral mover.
+- **Weakness:** a script that refreshes everything in turn, ignoring the attacker, scores 5–12 points higher.
+- **Decision time:** 0.5 ms (target ≤ 20 ms), on Windows without extra installs.
+- **Limit:** simulation only. It shows the agent can adapt, not that real attackers behave this way.
+
+Details: `docs/model-card-ppo.md`.
 
 ## LLM generator and other modules
 
-Modules M3 to M11 are not started. None of them can be checked against a target yet.
+Modules M4 to M11 are not started. None of them can be checked against a target yet.
 
 | Module | Purpose | Main requirement |
 | --- | --- | --- |
-| M3 PPO evaluation | Prove the agent beats baselines and adapts | SC-4 |
 | M4 LLM (Ollama + Llama 3 8B, local) | Generate fake documents, credentials and records | SC-5, FR-10 |
 | M5 Backend (FastAPI) | Connect logs, AI and dashboard | FR-12, FR-14 |
 | M6 Deception lab | Isolated decoy network: Samba AD, file share, database, web, SSH | SC-1, FR-02, FR-03 |
@@ -114,15 +116,16 @@ Modules M3 to M11 are not started. None of them can be checked against a target 
 
 ## Work completed so far
 
-Two of the 12 modules are complete (M0, M1) and the third (M2) is built and measured but below target.
+Two of the 12 modules are complete (M0, M1). M2 is below target. M3 meets its targets in the simulator.
 
 | Module | Finished | Result | Tests |
 | --- | --- | --- | --- |
+| M3 PPO | 2026-12-19, targets met in the simulator | More realistic simulated attackers, retrained agent, statistical evaluation, live observation adapter, NumPy serving on Windows, model card | 70 passed (WSL) |
 | M2 LightGBM | Built 2026-12-16, below target | 5-class model, honest held-out test, versioned and hash-checked model runs, 13 logged experiments, model card | 16 passed, incl. tamper and latency checks |
 | M1 Shared core and contracts | 2026-12-16 | `adapt_core` package: 7 shared data formats, log mapping, config, logging, model integrity checks (schema 1.1) | 236 passed, 100 % line and branch coverage |
 | M0 Foundation and environment | 2026-12-10 | Windows Python env (LightGBM), WSL Ubuntu env (PPO + CyberBattleSim), Docker in WSL, pinned dependencies, datasets in place | LightGBM 11/11, PPO 33/33 at the time |
 
-All work is committed to GitHub (`main`, latest 7f72f29). The decisions behind it are recorded as ADR-015 to ADR-019.
+Work up to M2 is on GitHub (`main`). The decisions behind it are recorded as ADR-015 to ADR-019.
 
 ## Gaps and what is needed to meet them
 
@@ -134,7 +137,7 @@ SC-3 is the main risk: tuning the model further will not reach 80 % on the curre
    3. Accept the honest public-data result and report it with its baseline.
 2. **Improve the labels.** Keep only windows that actually show the labelled technique, rather than giving every window of a recording the same label.
 3. **Add a benign class** when the lab produces normal background logs (M6, M7). Real decoys see almost no normal users, so attack vs. normal is a simpler and more useful question there.
-4. **Run the PPO evaluation (M3)** to get SC-4 evidence: ≥ 10 seeds per profile against random and fixed baselines.
+4. **Confirm SC-4 in the lab (M10)** and compare the agent with the refresh-everything script there.
 5. **Build the remaining modules** (M4 to M11) for SC-1, SC-2, SC-5, SC-6 and SC-7.
 6. **Confirm the proposed numeric targets** (B9 latencies, coverage, SC-7 engagement metrics) with the supervisor.
 

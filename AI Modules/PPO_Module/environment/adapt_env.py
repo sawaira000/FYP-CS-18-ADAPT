@@ -32,6 +32,7 @@ from environment.action_mapper import (
     DeceptionActionMapper,
     MAX_MONITORING_LEVEL,
 )
+from environment.attacker_memory import DEFAULT_LOST_INTEREST
 from environment.cyberbattle_adapter import CyberBattleAdapter
 from environment.observation_builder import build_observation, observation_space
 from environment.reward_function import ADAPTRewardFunction, RewardEvents
@@ -51,6 +52,8 @@ class ADAPTDeceptionEnv(gym.Env):
         seed: Optional[int] = None,
         reward_weights: Optional[dict] = None,
         attacker_profiles: Optional[list] = None,
+        attacker_model: str = "v1",
+        lost_interest: float = DEFAULT_LOST_INTEREST,
     ):
         super().__init__()
 
@@ -60,6 +63,8 @@ class ADAPTDeceptionEnv(gym.Env):
         self.adapter = CyberBattleAdapter(
             attacker_steps_per_turn=attacker_steps_per_turn,
             attacker_profiles=attacker_profiles,
+            attacker_model=attacker_model,
+            lost_interest=lost_interest,
         )
         self.action_mapper = DeceptionActionMapper(self.adapter)
         self.reward_function = ADAPTRewardFunction(weights=reward_weights)
@@ -93,6 +98,11 @@ class ADAPTDeceptionEnv(gym.Env):
         self._initial_seed = None
 
         super().reset(seed=selected_seed)
+        if selected_seed is None:
+            # Draw the episode seed from the seeded env RNG: passing None on
+            # would seed the simulator from the OS and make training runs
+            # impossible to reproduce.
+            selected_seed = int(self.np_random.integers(2**31 - 1))
         # Seed the simulator RNG (native reset with explicit seed). The
         # attacker profile is drawn from the configured list unless the
         # caller fixes it: reset(options={"profile": "data_thief"}).

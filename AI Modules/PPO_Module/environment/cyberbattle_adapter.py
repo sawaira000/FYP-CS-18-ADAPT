@@ -7,9 +7,9 @@ Layer classification (see docs/environment.md):
 - ADAPT CUSTOM: the scripted-attacker driver settings, the decoy exposure
   bookkeeping and the monitoring/detection abstraction.
 
-The attacker is driven by the simulator's own `sample_valid_action`
-mechanism, i.e. it behaves exactly like the upstream random baseline
-agent. Every quantity reported by this adapter is read from real
+The attacker chooses among the simulator's own valid actions, weighted by
+its profile. With attacker model v2 it also remembers and has a goal
+(environment/attacker_memory.py). Every quantity reported by this adapter is read from real
 simulation state; nothing is invented.
 """
 
@@ -26,6 +26,12 @@ from environment.adapt_scenario import (
     DECOY_POOL_SIZE,
     decoy_pool,
     new_adapt_cyberbattle_env,
+)
+from environment.attacker_memory import (
+    ATTACKER_MODELS,
+    DEFAULT_LOST_INTEREST,
+    GOALS,
+    AttackerMemory,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -101,7 +107,15 @@ class CyberBattleAdapter:
         maximum_node_count: int = 24,
         maximum_total_credentials: int = 100,
         attacker_profiles: Optional[List[str]] = None,
+        attacker_model: str = "v1",
+        lost_interest: float = DEFAULT_LOST_INTEREST,
     ):
+        if attacker_model not in ATTACKER_MODELS:
+            raise ValueError(f"unknown attacker model: {attacker_model}")
+        self.attacker_model = attacker_model
+        self.lost_interest = lost_interest
+        self._memory: Optional[AttackerMemory] = None   # v2 only
+        self._service_versions: Dict[str, int] = {}
         self.attacker_steps_per_turn = attacker_steps_per_turn
         self.attacker_profiles = list(attacker_profiles or ["random"])
         unknown = set(self.attacker_profiles) - set(ATTACKER_PROFILES)
@@ -179,6 +193,13 @@ class CyberBattleAdapter:
         self._last_observation = observation
         self._refresh_discovered_nodes(observation)
         self.exposed_decoys = set()
+        self._service_versions = {}
+        if self.attacker_model == "v2":
+            self._memory = AttackerMemory(GOALS[self.profile], self.lost_interest)
+
+    def service_changed(self, decoy_id: str) -> None:
+        """Called when ADAPT moves a decoy service: it looks new to the attacker."""
+        self._service_versions[decoy_id] = self._service_versions.get(decoy_id, 0) + 1
 
     # ------------------------------------------------------------------
     # Attacker turn
@@ -202,6 +223,8 @@ class CyberBattleAdapter:
                 result.done = True
                 break
             record = self._describe_action(action)
+            if self._memory is not None:
+                self._memory.remember(self._contact_keys(action, record))
             observation, reward, terminated, truncated, _info = self.gym_env.step(
                 action
             )
@@ -281,6 +304,8 @@ class CyberBattleAdapter:
 
     def _choose_attacker_action(self):
         weights = ATTACKER_PROFILES[self.profile]
+        if self._memory is not None:
+            return self._choose_with_memory(weights)
         if not weights:
             return self.gym_env.sample_valid_action()
         mask = self.gym_env.compute_action_mask()
@@ -295,6 +320,55 @@ class CyberBattleAdapter:
             return self.gym_env.sample_valid_action()
         w = np.array([weights.get(self.action_category(a), 1.0) for a in candidates])
         return candidates[int(self._rng.choice(len(candidates), p=w / w.sum()))]
+
+    def _choose_with_memory(self, weights: Dict[str, float]):
+        """v2: as v1, but known decoy contacts are skipped and decoys lose
+        weight once they have nothing new to offer."""
+        mask = self.gym_env.compute_action_mask()
+        found = [
+            (n, self.environment.get_node(n), self._service_versions.get(n, 0))
+            for n in self._discovered_nodes if self.is_decoy(n)
+        ]
+        decoy_weight = self._memory.decoy_weight(found)
+        candidates, w = [], []
+        for _ in range(40 * PROFILE_CANDIDATES):
+            action = self.gym_env.sample_action_in_range()
+            if not self.gym_env.apply_mask(action, mask):
+                continue
+            record = self._describe_action(action)
+            if record.touched_decoy and self._memory.knows(self._contact_keys(action, record)):
+                continue
+            candidates.append(action)
+            w.append(weights.get(self.action_category(action), 1.0)
+                     * (decoy_weight if record.touched_decoy else 1.0))
+            if len(candidates) == PROFILE_CANDIDATES:
+                break
+        total = sum(w)
+        if total <= 0:
+            return candidates[0] if candidates else self.gym_env.sample_valid_action()
+        return candidates[int(self._rng.choice(len(candidates), p=np.array(w) / total))]
+
+    def _contact_keys(self, action, record: AttackerActionRecord) -> list:
+        """Identity of a decoy contact, including the current content version."""
+        node_id = record.target_node
+        if not record.touched_decoy:
+            return []
+        if "connect" in action:
+            version = self._service_versions.get(node_id, 0)
+            port = self.gym_env.identifiers.ports[int(action["connect"][2])]
+            node = self.environment.get_node(node_id)
+            keys = [AttackerMemory.attempt_key(node_id, port, record.credential, version)]
+            if any(s.name == port and record.credential in s.allowedCredentials for s in node.services):
+                keys.append(AttackerMemory.login_key(node_id, version))
+            return keys
+        ids = self.gym_env.identifiers
+        if "local_vulnerability" in action:
+            vuln_id = ids.local_vulnerabilities[int(action["local_vulnerability"][1])]
+        else:
+            vuln_id = ids.remote_vulnerabilities[int(action["remote_vulnerability"][2])]
+        info = (self.environment.get_node(node_id).vulnerabilities.get(vuln_id)
+                or self.environment.vulnerability_library.get(vuln_id))
+        return [AttackerMemory.exploit_key(node_id, vuln_id, info)]
 
     def _describe_action(self, action) -> AttackerActionRecord:
         """Classify a sampled simulator action (kind + node references)."""

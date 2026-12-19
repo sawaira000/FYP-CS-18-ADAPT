@@ -5,9 +5,9 @@
 The PPO module exposes one stable Python interface for other ADAPT modules:
 
 ```python
-from agent.policy import ADAPTPolicy
+from agent.numpy_policy import load_active_policy   # NumPy only, works on Windows
 
-policy = ADAPTPolicy(model_path="models/adapt_ppo_<run>.zip")
+policy = load_active_policy()
 decision = policy.decide(observation)
 ```
 
@@ -36,10 +36,11 @@ decision = policy.decide(observation)
 
 ## Feature mapping from other ADAPT modules
 
-When calling the PPO policy from the FastAPI backend or from the LightGBM module, construct the observation vector in the order shown above.
+Do not fill the vector by hand or with LightGBM probabilities. `environment/live_observation.py` builds it from
+canonical events with the meaning used in training; its docstring lists how each value is measured. Keep one
+`LiveSessionObserver` per attacker session.
 
-| Feature # | LightGBM / external source | Normalization |
-|---|---|---|
+---|---|---|
 | 0 | attacker activity score | already [0,1] |
 | 1 | discovery score | already [0,1] |
 | 2 | credential access score | already [0,1] |
@@ -73,7 +74,7 @@ The PPO module has **no imports from LightGBM or Llama 3**. Coupling is one-way 
 
 | Component | Current status |
 |---|---|
-| Attacker behavior | **Simulated** by CyberBattleSim `sample_valid_action` |
+| Attacker behavior | **Simulated**: four scripted profiles |
 | Network topology | **Simulated** (toy-ctf + ADAPT decoys) |
 | Decoy nodes | **Simulated** (native model.NodeInfo objects) |
 | Fake credentials | **Simulated** (strings in model.ListeningService) |

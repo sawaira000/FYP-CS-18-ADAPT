@@ -13,13 +13,11 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
-from stable_baselines3 import PPO
-
 from environment.actions import ACTION_NAMES
-from environment.observation_builder import OBSERVATION_FEATURES, OBSERVATION_SIZE
+from environment.observation_builder import OBSERVATION_FEATURES, validate_observation
+from stable_baselines3 import PPO
 
 MODEL_VERSION = "1.0.0"
 
@@ -43,18 +41,7 @@ class ADAPTPolicy:
     @staticmethod
     def validate_observation(observation) -> np.ndarray:
         """Validate and normalize a raw observation into model input."""
-        vector = np.asarray(observation, dtype=np.float32).flatten()
-
-        if vector.shape != (OBSERVATION_SIZE,):
-            raise ValueError(
-                f"Observation must contain exactly {OBSERVATION_SIZE} features "
-                f"(expected order: {OBSERVATION_FEATURES}); got shape {vector.shape}."
-            )
-        if not np.all(np.isfinite(vector)):
-            raise ValueError("Observation contains non-finite values.")
-        if np.any(vector < 0.0) or np.any(vector > 1.0):
-            raise ValueError("Observation values must lie in [0, 1].")
-        return vector
+        return validate_observation(observation)
 
     def decide(self, observation, deterministic: bool = True) -> dict:
         """Infer an ADAPT action for the given observation.

@@ -47,9 +47,10 @@ The pipeline:
 3. Runs the Gymnasium env checker.
 4. Wraps the environment with the SB3 Monitor.
 5. Trains PPO.
-6. Saves a checkpoint every `checkpoint_freq` timesteps (default 4096).
-7. Saves the final model as `models/adapt_ppo_<run>.zip`.
-8. Saves training metadata to `models/metadata/`.
+6. Saves a checkpoint every `checkpoint_freq` timesteps (default 20480).
+7. Saves a new folder `models/runs/<run>/` with model, configs, metadata and SHA-256 manifest.
+
+Useful options: `--seed 2`, `--set training.ent_coef=0.05`, `--output-root /tmp/tune`, `--run-name NAME`.
 
 ## Resuming training
 
@@ -68,10 +69,10 @@ Edit `config/reward_config.yaml` to adjust reward weights.
 
 | Parameter | Value | Rationale |
 |---|---|---|
-| learning_rate | 3e-4 | Standard SB3 default |
-| n_steps | 256 | Buffer size per rollout |
-| batch_size | 64 | Minibatch for gradient update |
-| n_epochs | 10 | PPO clipping updates per rollout |
-| gamma | 0.99 | Discount for long deception horizons |
+| learning_rate | 6e-4 | Found in M3 tuning |
+| n_envs × n_steps | 8 × 256 | Steps per rollout |
+| batch_size | 128 | Minibatch for gradient update |
+| n_epochs | 10 | Updates per rollout |
+| gamma | 0.9 | 0.95–0.99 were worse on attacker model v2 |
 | ent_coef | 0.01 | Encourage exploration across 6 actions |
 | clip_range | 0.2 | Standard PPO clipping |

@@ -74,7 +74,7 @@ python train.py            # first run reads the raw datasets (~5 min), then cac
 python train.py --rebuild  # re-read raw datasets after changing features
 python evaluate.py         # metrics + PNG figures
 python predict.py --test   # one demo window
-python bridge.py --test    # LightGBM → PPO (PPO part needs stable-baselines3)
+python bridge.py --test    # LightGBM → PPO (no torch needed)
 python -m pytest tests -q
 ```
 
@@ -82,9 +82,10 @@ Backend:
 
 ```python
 from bridge import ADAPTBridge
-bridge = ADAPTBridge()                 # loads LightGBM + newest PPO model
-result = bridge.run(events_of_last_60s, previous_action=a, exposed_decoys=n,
-                    monitoring_level=m, decoy_interactions=k)
+bridge = ADAPTBridge(total_nodes=14, decoy_hosts={"fs-decoy-01"}, honey_accounts={"svc_backup"})
+result = bridge.run(events_of_last_60s, session_id="s1", previous_action=a,
+                    exposed_decoys=n, monitoring_level=m)
+bridge.end_session("s1")               # when the attacker session closes
 result["lgbm"]["attack_phase_name"], result["lgbm"]["risk_score"], result["ppo"]["action_name"]
 ```
 
@@ -125,6 +126,9 @@ class, add them as additional sources, and report both public-data and lab resul
 ---
 
 ## Feature → PPO observation
+
+**Since M3 the bridge does not use this mapping.** It builds the PPO input from canonical events
+(`PPO_Module/environment/live_observation.py`, ADR-020). The function below remains for existing callers.
 
 `features_to_ppo_observation()` fills the PPO's attacker features with the larger of a capped
 measured count and the LightGBM probability of the matching phase (e.g. `credential_access =

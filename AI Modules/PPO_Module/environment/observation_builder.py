@@ -29,10 +29,12 @@ the current episode history and the live observation.
 
 from __future__ import annotations
 
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import numpy as np
-from gymnasium import spaces
+
+if TYPE_CHECKING:  # Gymnasium is only needed for training, not for serving
+    from gymnasium import spaces
 
 OBSERVATION_FEATURES = [
     "attacker_activity",
@@ -53,7 +55,24 @@ OBSERVATION_SIZE = len(OBSERVATION_FEATURES)
 
 
 def observation_space() -> spaces.Box:
+    from gymnasium import spaces
+
     return spaces.Box(low=0.0, high=1.0, shape=(OBSERVATION_SIZE,), dtype=np.float32)
+
+
+def validate_observation(observation) -> np.ndarray:
+    """Return the observation as a float32 vector; reject wrong shape or range."""
+    vector = np.asarray(observation, dtype=np.float32).flatten()
+    if vector.shape != (OBSERVATION_SIZE,):
+        raise ValueError(
+            f"Observation must contain exactly {OBSERVATION_SIZE} features "
+            f"(expected order: {OBSERVATION_FEATURES}); got shape {vector.shape}."
+        )
+    if not np.all(np.isfinite(vector)):
+        raise ValueError("Observation contains non-finite values.")
+    if np.any(vector < 0.0) or np.any(vector > 1.0):
+        raise ValueError("Observation values must lie in [0, 1].")
+    return vector
 
 
 def _cap(value: float, limit: float) -> float:
